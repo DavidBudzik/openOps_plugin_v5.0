@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OpenOps · [Deliverable Name]</title>
+
+<!--
+  FONTS
+  Inter (body) — Google Fonts, always load
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* OpenOps v4.1 — tokens (Figma-canonical, Brand Baseline) */
+:root {
+  /* Brand */
+  --oo-brand-green: #aaff00;
+  --oo-brand-cyan:  #58c8b2;
+
+  /* Surfaces */
+  --oo-bg-primary:   #0f0f14;
+  --oo-bg-secondary: #121217;
+  --oo-bg-tertiary:  #141419;
+  --oo-bg-elevated:  #19191d;
+  --oo-bg-alternate: #ffffff;
+  --oo-bg-glass-1:   #ffffff03;
+  --oo-bg-glass-4:   #ffffff0a;
+
+  /* Borders */
+  --oo-border-primary:   #252529;
+  --oo-border-secondary: #505054;
+
+  /* Text */
+  --oo-text-primary:   #ffffff;
+  --oo-text-secondary: #a8a8aa;
+  --oo-text-on-accent: #0f0f14;
+
+  /* Tag — green (others: add as needed from design.md §2) */
+  --oo-tag-green-text:   #78ce59;
+  --oo-tag-green-bg:     #78ce591a;
+  --oo-tag-green-border: #78ce5933;
+
+  /* Effects */
+  --oo-blur-bg: 30px;
+  --oo-blur-fg: 50px;
+
+  /* Type */
+  --oo-font-heading: "Satoshi", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --oo-font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Radius scale */
+  --oo-radius-sm:  6px;   /* chips, compact rows */
+  --oo-radius-md:  8px;   /* buttons, compact actions */
+  --oo-radius-lg: 10px;   /* media cards, side panels */
+  --oo-radius:    15px;   /* primary content panels, large cards */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--oo-bg-primary);
+  color: var(--oo-text-primary);
+  font-family: var(--oo-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection { background: rgba(170,255,0,0.25); color: #fff; }
+
+/* Logo helper — always height-only sizing */
+img.logo { display: block; height: 36px; width: auto; flex-shrink: 0; }
+
+/* Ambient pattern helper — collateral only */
+.ambient-field {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+</style>
+</head>
+<body>
+  <!-- composition goes here -->
+</body>
+</html>

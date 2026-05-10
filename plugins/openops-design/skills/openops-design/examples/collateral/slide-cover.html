@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OpenOps · Slide Cover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --oo-brand-green: #aaff00;
+  --oo-bg-primary: #0f0f14;
+  --oo-text-primary: #ffffff;
+  --oo-text-secondary: #a8a8aa;
+  --oo-font-heading: "Satoshi","Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  --oo-font-body: "Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1a1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+img.logo { display: block; width: auto; flex-shrink: 0; }
+.ambient-field { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+</style>
+</head>
+<body>
+<div style="
+  position: relative;
+  width: 1920px; height: 1080px;
+  background: var(--oo-bg-primary);
+  overflow: hidden;
+  padding: 80px;
+">
+  <div class="ambient-field" aria-hidden="true" style="
+    background:
+      radial-gradient(circle at 88% 16%, rgba(170,255,0,.20), transparent 30%),
+      radial-gradient(circle at 80% 74%, rgba(88,200,178,.12), transparent 34%);
+  "></div>
+  <div aria-hidden="true" style="
+    position:absolute; top:0; right:0; width:44%; height:100%; z-index:1;
+    background-image: radial-gradient(circle, rgba(255,255,255,.22) 1px, transparent 1.5px);
+    background-size: 40px 40px;
+    opacity:.14;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 100%);
+  "></div>
+
+  <!-- Top row: logo + meta -->
+  <div style="display:flex; align-items:center; justify-content:space-between; position:relative; z-index:2;">
+    <img class="logo" src="../../assets/logos/openOps_logo_inline_white.svg" alt="OpenOps" style="height:48px">
+    <div style="font: 700 10px/1 var(--oo-font-body); letter-spacing:4px; text-transform:uppercase; color:var(--oo-text-secondary);">
+      v4.1 · APRIL 2026
+    </div>
+  </div>
+
+  <!-- Center anchor -->
+  <div style="position:absolute; top:50%; left:80px; transform:translateY(-50%); max-width:1280px; z-index:2;">
+    <div style="font: 700 12px/1 var(--oo-font-body); letter-spacing:4px; text-transform:uppercase; color:var(--oo-brand-green); margin-bottom:24px;">
+      Section eyebrow
+    </div>
+    <h1 style="font: 700 96px/1.05 var(--oo-font-heading); color:var(--oo-text-primary); margin-bottom:24px;">
+      Slide title goes here
+    </h1>
+    <p style="font: 400 22px/1.55 var(--oo-font-body); color:var(--oo-text-secondary); max-width:880px;">
+      Supporting paragraph that explains the headline in plain language.
+    </p>
+  </div>
+
+  <!-- Bottom-right: meta -->
+  <div style="position:absolute; bottom:80px; right:80px; font: 700 10px/1 var(--oo-font-body); letter-spacing:4px; text-transform:uppercase; color:var(--oo-text-secondary); z-index:2;">
+    01 / 05 · CONFIDENTIAL
+  </div>
+</div>
+</body>
+</html>

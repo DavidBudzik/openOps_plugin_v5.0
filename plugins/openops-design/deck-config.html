@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenOps Deck Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0f0f14;
+    --bg2:      #121217;
+    --bg3:      #19191f;
+    --bg4:      #1f1f26;
+    --border:   #252529;
+    --border2:  #505054;
+    --text:     #ffffff;
+    --muted:    #a8a8aa;
+    --meta:     #6b7280;
+    --green:    #aaff00;
+    --green-on: #0f0f14;
+    --cyan:     #58c8b2;
+    --amber:    #e9a333;
+    --red:      #ea6d6d;
+    --r6: 6px; --r8: 8px; --r10: 10px; --r15: 15px;
+  }
+
+  html { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    width: 100%;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-mark { width: 26px; height: 26px; flex-shrink: 0; }
+  .topbar-brand {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .topbar-brand span { color: var(--green); }
+  .topbar-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 2px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border2);
+  }
+  .topbar-spacer { flex: 1; }
+  .version-pill {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--meta);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r15);
+    padding: 3px 8px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Shell ── */
+  .shell {
+    width: 100%;
+    max-width: 680px;
+    padding: 32px 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── Section card ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r10);
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .card-icon {
+    width: 20px; height: 20px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green);
+    font-size: 13px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    flex: 1;
+  }
+  .card-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── Field ── */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  input[type="text"], textarea, select {
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r8);
+    padding: 9px 12px;
+    width: 100%;
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: rgba(170,255,0,.45);
+    box-shadow: 0 0 0 3px rgba(170,255,0,.08);
+  }
+  input::placeholder, textarea::placeholder { color: var(--meta); }
+  textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23a8a8aa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+  select option { background: var(--bg3); color: var(--text); }
+
+  /* ── Logo upload ── */
+  .logo-upload-zone {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .logo-drop {
+    width: 96px; height: 64px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--r8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .logo-drop:hover { border-color: var(--green); background: rgba(170,255,0,.04); }
+  .logo-drop.has-logo { border-style: solid; border-color: rgba(170,255,0,.4); }
+  .logo-drop input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+    border: none; background: none; padding: 0;
+  }
+  .logo-drop img {
+    max-width: 80px; max-height: 52px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .logo-drop-hint {
+    font-size: 10px;
+    color: var(--meta);
+    text-align: center;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .logo-drop-icon {
+    font-size: 18px;
+    color: var(--border2);
+    margin-bottom: 3px;
+    pointer-events: none;
+  }
+  .logo-drop.has-logo .logo-drop-hint { display: none; }
+  .logo-drop.has-logo .logo-drop-icon { display: none; }
+  .logo-upload-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .logo-upload-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .logo-upload-meta { font-size: 11px; color: var(--muted); }
+  .logo-clear-btn {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--red);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 2px;
+    display: none;
+  }
+  .logo-clear-btn.show { display: block; }
+  .logo-clear-btn:hover { text-decoration: underline; }
+
+  /* ── Chip group (treatment / format) ── */
+  .chip-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r8);
+    background: var(--bg3);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    flex: 1;
+    min-width: 120px;
+  }
+  .chip:hover { border-color: var(--border2); }
+  .chip.selected {
+    border-color: var(--green);
+    background: rgba(170,255,0,.06);
+  }
+  .chip input[type="radio"] { display: none; }
+  .chip-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .chip-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .chip.selected .chip-label { color: var(--green); }
+
+  /* ── Slide count ── */
+  .count-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .count-btn {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 300;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r6);
+    cursor: pointer;
+    user-select: none;
+    transition: color .15s, border-color .15s;
+    flex-shrink: 0;
+  }
+  .count-btn:hover { color: var(--green); border-color: rgba(170,255,0,.4); }
+  .count-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 32px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-note { font-size: 11px; color: var(--muted); }
+
+  /* ── Partner toggle ── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+    flex-shrink: 0;
+  }
+  .toggle.on {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .toggle-thumb {
+    width: 14px; height: 14px;
+    background: var(--muted);
+    border-radius: 50%;
+    position: absolute;
+    top: 2px; left: 2px;
+    transition: transform .2s, background .2s;
+  }
+  .toggle.on .toggle-thumb {
+    background: var(--green-on);
+    transform: translateX(16px);
+  }
+  .toggle-label { font-size: 12px; font-weight: 500; color: var(--text); }
+  .toggle-sub   { font-size: 11px; color: var(--muted); }
+
+  /* ── Collapsible partner fields ── */
+  .partner-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease, opacity .3s ease;
+    opacity: 0;
+  }
+  .partner-fields.open {
+    max-height: 300px;
+    opacity: 1;
+  }
+
+  /* ── Preview strip ── */
+  .preview-strip {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r10);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .preview-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--meta);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .preview-mini {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .preview-slide {
+    width: 80px; height: 45px;
+    flex-shrink: 0;
+    background: #0f0f14;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .ps-hl  { height: 40%; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 3px 4px; display: flex; align-items: flex-end; }
+  .ps-hl-text { font-size: 4px; font-weight: 700; color: rgba(255,255,255,0.7); line-height: 1.1; max-width: 60px; overflow: hidden; }
+  .ps-panel  { flex: 1; display: flex; gap: 0.5px; padding: 0.5px; background: rgba(255,255,255,0.06); }
+  .ps-left  { width: 35%; background: rgba(15,17,22,0.62); }
+  .ps-right { flex: 1; display: flex; flex-direction: column; gap: 0.5px; }
+  .ps-cell  { flex: 1; background: rgba(15,17,22,0.62); }
+  .ps-rail  { position: absolute; right: 0; top: 0; bottom: 0; width: 8%; background: rgba(0,0,0,0.4); }
+  .ps-cover { height: 100%; background: linear-gradient(135deg, #0f0f14 0%, #1a2030 60%, #0f1a10 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 4px; }
+  .ps-cover-h { font-size: 5px; font-weight: 700; color: #fff; line-height: 1.1; }
+  .ps-cover-acc { color: #aaff00; }
+  .preview-slide.active-slide { border-color: var(--green); box-shadow: 0 0 0 2px rgba(170,255,0,.2); }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* ── Generate bar ── */
+  .gen-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    z-index: 100;
+  }
+  .gen-summary {
+    flex: 1;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .gen-summary strong { color: var(--text); }
+  .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 22px;
+    border-radius: var(--r8);
+    border: 1px solid var(--border2);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .08s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn:hover  { background: rgba(255,255,255,0.08); border-color: rgba(170,255,0,0.4); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary {
+    background: var(--green);
+    color: var(--green-on);
+    border-color: var(--green);
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn.primary:hover  { background: #c0ff26; border-color: #c0ff26; }
+  .btn.primary:active { background: #99e600; }
+  .btn:disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+  /* ── Output modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r10);
+    width: 100%;
+    max-width: 540px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+    flex-shrink: 0;
+  }
+  .modal-title { font-size: 13px; font-weight: 700; flex: 1; }
+  .modal-close {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); cursor: pointer; font-size: 16px;
+    border-radius: var(--r6);
+    background: none; border: none;
+    transition: color .15s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .modal-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: -6px;
+  }
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r8);
+    padding: 12px 14px;
+    font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .code-block .kw  { color: var(--cyan); }
+  .code-block .str { color: var(--green); }
+  .code-block .cmt { color: var(--meta); }
+  .modal-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .modal-foot .btn { flex: 1; justify-content: center; }
+  .note-box {
+    background: rgba(170,255,0,.06);
+    border: 1px solid rgba(170,255,0,.2);
+    border-radius: var(--r8);
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .note-box strong { color: var(--green); }
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .step-n {
+    width: 20px; height: 20px; flex-shrink: 0;
+    background: var(--green);
+    color: var(--green-on);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-text { font-size: 12px; color: var(--muted); line-height: 1.5; padding-top: 1px; }
+  .step-text strong { color: var(--text); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: var(--green-on);
+    font-size: 12px; font-weight: 700;
+    padding: 7px 18px; border-radius: var(--r15);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── Live preview ── */
+  .preview-stage {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r8);
+    border: 1px solid var(--border);
+    background: #0f0f14;
+  }
+  #preview-inner {
+    width: 1920px;
+    height: 1080px;
+    transform-origin: top left;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+  }
+  .preview-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 10px;
+  }
+  .preview-nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--r6);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 12px;
+    transition: color .15s, border-color .15s;
+  }
+  .preview-nav-btn:hover { color: var(--text); border-color: var(--border2); }
+  .preview-nav-label { font-size: 10px; font-weight: 700; color: var(--meta); letter-spacing: 0.08em; }
+
+  /* ── Slide editor ── */
+  .editor-wrap { display: none; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 24px; }
+  .editor-wrap.open { display: block; }
+  .editor-layout { display: flex; border: 1px solid var(--border); border-radius: var(--r10); overflow: hidden; min-height: 400px; }
+  .editor-slides { width: 148px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--bg2); overflow-y: auto; }
+  .editor-slide-thumb {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    border-left: 2px solid transparent;
+    transition: background .1s;
+  }
+  .editor-slide-thumb:hover { background: var(--bg3); }
+  .editor-slide-thumb.active { background: rgba(170,255,0,.06); border-left-color: var(--green); }
+  .editor-slide-thumb.active .est-num { color: var(--green); }
+  .est-num { font-size: 10px; font-weight: 700; color: var(--meta); width: 18px; flex-shrink: 0; padding-top: 1px; }
+  .est-body { overflow: hidden; }
+  .est-type { font-size: 9px; font-weight: 700; color: var(--meta); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .est-title { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 94px; }
+  .editor-slide-thumb.active .est-title { color: var(--text); }
+  .editor-fields { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); overflow-y: auto; }
+  .ef-slide-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .ef-field { display: flex; flex-direction: column; gap: 4px; }
+  .ef-field label { font-size: 10px; font-weight: 600; color: var(--meta); text-transform: uppercase; letter-spacing: 0.06em; }
+  .ef-field input, .ef-field textarea {
+    font-family: inherit; font-size: 12px; color: var(--text);
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r6); padding: 6px 9px; width: 100%; outline: none;
+    transition: border-color .15s;
+  }
+  .ef-field input:focus, .ef-field textarea:focus { border-color: rgba(170,255,0,.4); }
+  .ef-field textarea { resize: vertical; min-height: 52px; line-height: 1.4; }
+  .ef-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 4px; }
+  .ef-nav-pos { font-size: 11px; color: var(--meta); }
+  .editor-actions { display: flex; gap: 8px; padding: 12px 24px; justify-content: flex-end; max-width: 680px; margin: 0 auto; }
+
+  /* ── PDF / amber button ── */
+  .btn.amber { background: var(--amber); color: #0f0f14; border-color: transparent; }
+  .btn.amber:hover { filter: brightness(1.08); }
+  .btn.amber:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Server status ── */
+  .server-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: default;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--meta);
+    flex-shrink: 0;
+    transition: background .4s;
+  }
+  .status-dot.online  { background: var(--green); box-shadow: 0 0 5px rgba(170,255,0,.5); }
+  .status-dot.offline { background: var(--red); }
+
+  @media (max-width: 500px) {
+    .shell { padding: 20px 16px 0; }
+    .topbar { padding: 12px 16px; }
+    .gen-bar { padding: 12px 16px; flex-direction: column; align-items: stretch; }
+    .gen-summary { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg class="logo-mark" viewBox="0 0 80 80" fill="none">
+      <path d="M16.1728 30.6983C17.2733 30.0022 18.774 30.1016 19.8745 30.6983L29.4791 36.2677C30.6796 36.9639 31.3799 38.1574 31.48 39.4503C31.48 42.235 32.9807 44.9202 35.4819 46.412C39.3837 48.6 44.2859 47.3071 46.587 43.4284C48.788 39.5497 47.4874 34.6765 43.5856 32.389C40.9844 30.8972 37.983 30.9967 35.4819 32.389C34.3813 32.9858 32.8806 32.9858 31.7801 32.389L22.1756 26.8196C21.0751 26.1234 20.2747 25.0295 20.1747 23.7366C20.1747 22.4437 20.9751 21.2502 22.0756 20.6535L31.68 15.0841C32.8806 14.3879 34.2813 14.2885 35.3818 15.0841C37.7829 16.4764 40.7843 16.5759 43.3855 15.0841C44.486 14.3879 45.9867 14.4874 47.0872 15.0841L56.6917 20.6535C57.8922 21.3497 58.5926 22.5431 58.6926 23.836C58.6926 26.8196 60.2934 29.306 62.6945 30.6983C63.795 31.3945 64.4954 32.588 64.4954 33.8809V44.9202C64.4954 46.2131 63.895 47.506 62.6945 48.2022C60.2934 49.5945 58.6926 52.1804 58.6926 55.0645C58.6926 56.3574 57.8923 57.5509 56.7918 58.2471L47.1873 63.8164C45.9867 64.5126 44.5861 64.6121 43.4856 63.9159C40.8844 62.4241 37.883 62.5235 35.4819 63.9159C34.3813 64.6121 32.8806 64.5126 31.7801 63.9159L22.1756 58.3465C20.975 57.6503 20.2747 56.4569 20.1747 55.164C20.1747 52.3793 18.674 49.694 16.1728 48.2022C12.271 46.0142 7.36874 47.3071 5.06767 51.1858C2.86664 55.0645 4.16725 59.9378 8.06907 62.2252C10.6703 63.717 13.6716 63.6176 16.1728 62.2252C17.2733 61.529 18.774 61.6285 19.8745 62.2252L29.4791 67.7946C30.6796 68.4908 31.3799 69.6842 31.48 70.9771C31.48 73.7618 32.9807 76.4471 35.4819 77.9389C39.3837 80.1269 44.2859 78.834 46.587 74.9553C47.2873 73.6624 47.6875 72.3695 47.6875 70.9771C47.6875 69.6842 48.4879 68.4908 49.5884 67.7946L59.1928 62.2252C60.3934 61.529 61.7941 61.4295 62.8946 62.1257C64.0951 62.8219 65.3957 63.2197 66.8964 63.2197C71.3985 63.2197 75.0002 59.6394 75.0002 55.164C75.0002 50.6885 73.3995 49.5945 70.9984 48.2022C69.8979 47.506 69.1975 46.3126 69.1975 45.0197V33.9803C69.1975 32.6874 69.7978 31.3945 70.9984 30.6983C73.3995 29.306 75.0002 26.7202 75.0002 23.7366C75.0002 19.2612 71.3985 15.6808 66.8964 15.6808C62.3943 15.6808 64.0951 16.0786 62.8946 16.7748C61.7941 17.471 60.2934 17.3715 59.1928 16.7748L49.5884 11.2054C48.3878 10.5092 47.6875 9.31576 47.5875 8.02286C47.5875 6.63051 47.1873 5.33761 46.487 4.04471C44.286 0.166015 39.2836-1.12688 35.3818 1.0611C32.7806 2.55291 31.3799 5.23816 31.3799 8.02286C31.3799 9.31576 30.5796 10.5092 29.4791 11.2054L19.8745 16.7748C18.674 17.471 17.2733 17.5704 16.1728 16.7748C13.7717 15.3825 10.6703 15.283 8.16909 16.7748C4.26727 18.9628 2.96667 23.9355 5.16769 27.8142C7.36871 31.6929 12.371 32.9858 16.1728 30.7978" fill="#AAFF00"/>
+    </svg>
+    <div>
+      <div class="topbar-brand">Open<span>Ops</span></div>
+    </div>
+  </div>
+  <div class="topbar-sub">Deck Builder</div>
+  <div class="topbar-spacer"></div>
+  <div class="server-status" id="server-status" title="PPTX export server — run: python server.py">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-label">checking…</span>
+  </div>
+  <div class="version-pill">v4.9.0</div>
+</div>
+
+<!-- Main content -->
+<div class="shell">
+
+  <!-- Output format -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">⊞</div>
+      <div class="card-title">Output Format</div>
+    </div>
+    <div class="card-body">
+      <div class="chip-group" id="format-group">
+        <label class="chip selected" id="chip-html">
+          <input type="radio" name="format" value="html" checked onchange="onFormatChange()">
+          <div class="chip-label">HTML Deck</div>
+          <div class="chip-desc">Interactive browser presentation. No install required.</div>
+        </label>
+        <label class="chip" id="chip-pptx">
+          <input type="radio" name="format" value="pptx" onchange="onFormatChange()">
+          <div class="chip-label">PPTX</div>
+          <div class="chip-desc">One-click .pptx via export server, or download JSON to run manually.</div>
+        </label>
+        <label class="chip" id="chip-json">
+          <input type="radio" name="format" value="json" onchange="onFormatChange()">
+          <div class="chip-label">Deck JSON</div>
+          <div class="chip-desc">Raw layer JSON for converter.py or further editing.</div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deck identity -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">✦</div>
+      <div class="card-title">Deck Identity</div>
+    </div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field">
+          <label for="deck-title">Main Headline</label>
+          <input type="text" id="deck-title" placeholder="FinOps Automation." value="FinOps Automation.">
+        </div>
+      </div>
+      <div class="field">
+        <label for="deck-accent">Accent Line (lime)</label>
+        <input type="text" id="deck-accent" placeholder="Delivered." value="Delivered.">
+      </div>
+      <div class="field">
+        <label for="deck-tagline">Tagline / Subtitle</label>
+        <textarea id="deck-tagline" placeholder="Powered by OpenOps.&#10;Reactive reporting becomes proactive efficiency.">Powered by OpenOps.
+Reactive reporting becomes proactive efficiency.</textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="deck-meta">Meta / Date Line</label>
+          <input type="text" id="deck-meta" placeholder="Partner × OpenOps · 2026" value="Partner × OpenOps · 2026">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Treatment -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">◈</div>
+      <div class="card-title">Slide Treatment</div>
+    </div>
+    <div class="card-body">
+      <div class="chip-group" id="treatment-group">
+        <label class="chip selected" id="chip-panel">
+          <input type="radio" name="treatment" value="panel" checked onchange="onTreatmentChange()">
+          <div class="chip-label">Panel (default)</div>
+          <div class="chip-desc">Glass panel over atmospheric bg. Sales, customer, commercial decks.</div>
+        </label>
+        <label class="chip" id="chip-cards">
+          <input type="radio" name="treatment" value="cards" onchange="onTreatmentChange()">
+          <div class="chip-label">Cards</div>
+          <div class="chip-desc">Solid canvas with content cards. Technical, internal decks.</div>
+        </label>
+      </div>
+
+      <!-- Slide preview strip -->
+      <div class="preview-strip">
+        <div class="preview-label">Layout Preview</div>
+        <div class="preview-mini" id="preview-mini">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partner logo -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">⊕</div>
+      <div class="card-title">Partner Co-branding</div>
+    </div>
+    <div class="card-body">
+      <div class="toggle-row">
+        <div class="toggle" id="partner-toggle" onclick="togglePartner()">
+          <div class="toggle-thumb"></div>
+        </div>
+        <div>
+          <div class="toggle-label">Co-marketing deck</div>
+          <div class="toggle-sub">Adds partner name + logo to every slide</div>
+        </div>
+      </div>
+
+      <div class="partner-fields" id="partner-fields">
+        <div class="field">
+          <label for="partner-name">Partner Name</label>
+          <input type="text" id="partner-name" placeholder="Capgemini" value="Capgemini">
+        </div>
+
+        <div class="field">
+          <label>Partner Logo</label>
+          <div class="logo-upload-zone">
+            <div class="logo-drop" id="logo-drop" onclick="document.getElementById('logo-file').click()">
+              <div class="logo-drop-icon">↑</div>
+              <div class="logo-drop-hint">Click or drop<br>PNG / SVG</div>
+              <input type="file" id="logo-file" accept="image/png,image/svg+xml,image/jpeg,image/webp" onchange="onLogoChange(this)" style="display:none">
+              <img id="logo-preview" src="" alt="" style="display:none">
+            </div>
+            <div class="logo-upload-info">
+              <div class="logo-upload-name" id="logo-name">No file selected</div>
+              <div class="logo-upload-meta" id="logo-meta">PNG or SVG, max 2 MB. Displayed at 42px height.</div>
+              <button class="logo-clear-btn" id="logo-clear" onclick="clearLogo()">Remove logo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset logos from partners/ directory -->
+        <div class="field">
+          <label>Or pick a preset partner</label>
+          <select id="preset-partner" onchange="onPresetPartner()">
+            <option value="">— select —</option>
+            <option value="Company-aws-compute-optimizer.png">AWS Compute Optimizer</option>
+            <option value="Company-AWS-Cost-Explorer.png">AWS Cost Explorer</option>
+            <option value="Company-AWS-Trusted-Advisor.png">AWS Trusted Advisor</option>
+            <option value="Company-AWS.png">Amazon Web Services</option>
+            <option value="Company-Azure.png">Microsoft Azure</option>
+            <option value="Company-Azure-Cost-Management.png">Azure Cost Management</option>
+            <option value="Company-Cast-AI.png">Cast AI</option>
+            <option value="Company-Datadog.png">Datadog</option>
+            <option value="Company-Databricks.png">Databricks</option>
+            <option value="Company-Google-Cloud.png">Google Cloud</option>
+            <option value="Company-Jira.png">Jira</option>
+            <option value="Company-Kubernetes.png">Kubernetes</option>
+            <option value="Company-Microsoft.png">Microsoft</option>
+            <option value="Company-Microsoft-Teams.png">Microsoft Teams</option>
+            <option value="Company-Notion.png">Notion</option>
+            <option value="Company-PerfectScale.png">PerfectScale</option>
+            <option value="Company-Slack.png">Slack</option>
+            <option value="Company-Snowflake.png">Snowflake</option>
+            <option value="Company-Terraform.png">Terraform</option>
+            <option value="Company-Vantage.png">Vantage</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide count -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">⊟</div>
+      <div class="card-title">Slide Count</div>
+    </div>
+    <div class="card-body">
+      <div class="count-row">
+        <div class="count-btn" onclick="changeCount(-1)">−</div>
+        <div class="count-val" id="count-val">16</div>
+        <div class="count-btn" onclick="changeCount(1)">+</div>
+        <div class="count-note">slides (incl. cover + closing)</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+
+<!-- ─── Gap 1: Live preview panel ──────────────────────────────────────────── -->
+<div class="card" style="width:100%;max-width:680px;margin:24px auto 0;">
+  <div class="card-head">
+    <div class="card-icon">◫</div>
+    <div class="card-title">Live Preview</div>
+    <div style="flex:1"></div>
+    <div class="preview-nav">
+      <button class="preview-nav-btn" onclick="prevPreview()">‹</button>
+      <span class="preview-nav-label" id="prev-label">Cover / 16</span>
+      <button class="preview-nav-btn" onclick="nextPreview()">›</button>
+    </div>
+  </div>
+  <div class="card-body" style="padding:12px">
+    <div class="preview-stage" id="preview-stage">
+      <div id="preview-inner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Gap 2: Slide content editor ────────────────────────────────────────── -->
+<div class="editor-wrap" id="editor-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <div style="font-size:13px;font-weight:600;color:var(--text)">Edit Slide Content</div>
+    <button class="btn" onclick="closeEditor()" style="font-size:11px;padding:4px 10px">Close</button>
+  </div>
+  <div class="editor-layout">
+    <div class="editor-slides" id="editor-slides"><!-- filled by JS --></div>
+    <div class="editor-fields" id="editor-fields">
+      <div style="color:var(--muted);font-size:12px;padding:20px">Select a slide to edit its content.</div>
+    </div>
+  </div>
+  <div class="editor-actions">
+    <button class="btn" onclick="applyEdits()">Apply Changes</button>
+    <div style="font-size:11px;color:var(--meta)">Edits update the JSON output before download.</div>
+  </div>
+</div>
+
+<!-- Generate bar -->
+<div class="gen-bar">
+  <div class="gen-summary" id="gen-summary">
+    <strong id="gs-format">HTML Deck</strong> · <span id="gs-slides">16 slides</span> · <span id="gs-partner">no co-branding</span> · <span id="gs-treatment">Panel treatment</span>
+  </div>
+  <button class="btn" onclick="showHelp()">How to use</button>
+  <button class="btn" id="edit-btn" onclick="openEditor()" disabled title="Generate first">Edit Slides</button>
+  <button class="btn primary" id="gen-btn" onclick="generate()">
+    <span>Generate Deck JSON</span>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7h9M8 3.5l3.5 3.5L8 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<!-- Output modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Generated Deck JSON</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- filled by JS -->
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="copyOutput()">Copy JSON</button>
+      <button class="btn primary" id="dl-btn" onclick="downloadOutput()">Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help modal -->
+<div class="modal-overlay" id="help-modal" onclick="if(event.target===this)document.getElementById('help-modal').classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">How to use Deck Builder</div>
+      <button class="modal-close" onclick="document.getElementById('help-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="note-box">
+        <strong>Pipeline:</strong> Configure → Generate JSON → Run converter.py → open .pptx or .html
+      </div>
+      <div class="step-list">
+        <div class="step">
+          <div class="step-n">1</div>
+          <div class="step-text">Choose <strong>Output Format</strong>: HTML Deck (browser presentation), PPTX (editable PowerPoint), or Deck JSON (raw layer data).</div>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <div class="step-text">Fill in <strong>Deck Identity</strong> — headline, accent line (lime), and tagline.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <div class="step-text">Choose <strong>Treatment</strong>: Panel (glass surface, atmospheric bg) for commercial decks; Cards for technical/internal.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">4</div>
+          <div class="step-text">Enable <strong>Co-branding</strong> if this is a partner deck. Upload a PNG logo or pick a preset. It appears in every slide's HEADLINE zone.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">5</div>
+          <div class="step-text">Click <strong>Generate</strong>. Download the JSON, save alongside <strong>converter.py</strong>.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">6</div>
+          <div class="step-text">For <strong>PPTX</strong>: start the export server once with <code style="background:var(--bg);padding:1px 5px;border-radius:4px;font-size:11px">python server.py</code> — the topbar dot turns green. Then click <strong>Export PPTX</strong> in the modal to download directly. Without the server: download the JSON and run <code style="background:var(--bg);padding:1px 5px;border-radius:4px;font-size:11px">python converter.py deck.json output.pptx</code>.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">7</div>
+          <div class="step-text">For <strong>HTML</strong>: open in browser. Share the single .html file — no server needed.</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="modal-section-label">Assets location</div>
+      <div class="code-block"><span class="cmt"># Inside the plugin root</span>
+<span class="kw">skills/openops-design/assets/</span>
+  <span class="str">logo-exports/</span>   ← OpenOps logos (PNG)
+  <span class="str">backgrounds/</span>    ← atmospheric bg images
+  <span class="str">logos/partners/</span> ← preset partner logos</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn primary" onclick="document.getElementById('help-modal').classList.remove('open')">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+var state = {
+  format:       'html',
+  treatment:    'panel',
+  title:        'FinOps Automation.',
+  accent:       'Delivered.',
+  tagline:      'Powered by OpenOps.\nReactive reporting becomes proactive efficiency.',
+  meta:         'Partner × OpenOps · 2026',
+  slideCount:   16,
+  partner:      false,
+  partnerName:  'Capgemini',
+  partnerLogo:  null,   // base64 data URL
+  partnerLogoName: '',
+  presetLogo:   ''
+};
+
+var outputJson   = '';
+var serverOnline = false;
+var SERVER_PORT  = 7823;
+
+// ── Server check ──────────────────────────────────────────────────────────────
+function checkServer() {
+  fetch('http://localhost:' + SERVER_PORT + '/health', {
+    signal: AbortSignal.timeout(1500)
+  })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function() { setServerStatus(true); })
+    .catch(function() { setServerStatus(false); });
+}
+
+function setServerStatus(online) {
+  serverOnline = online;
+  document.getElementById('status-dot').className   = 'status-dot ' + (online ? 'online' : 'offline');
+  document.getElementById('status-label').textContent = online ? 'server ready' : 'server offline';
+  updateGenBtn();
+}
+
+// ── Format chips ──────────────────────────────────────────────────────────────
+function onFormatChange() {
+  var val = document.querySelector('input[name="format"]:checked').value;
+  state.format = val;
+  ['html','pptx','json'].forEach(function(f) {
+    document.getElementById('chip-' + f).classList.toggle('selected', f === val);
+  });
+  if (val === 'pptx') checkServer();
+  updateSummary();
+  updateGenBtn();
+}
+
+// ── Treatment chips ───────────────────────────────────────────────────────────
+function onTreatmentChange() {
+  var val = document.querySelector('input[name="treatment"]:checked').value;
+  state.treatment = val;
+  ['panel','cards'].forEach(function(t) {
+    document.getElementById('chip-' + t).classList.toggle('selected', t === val);
+  });
+  renderPreview();
+  renderLivePreview();
+  updateSummary();
+}
+
+// ── Partner toggle ────────────────────────────────────────────────────────────
+function togglePartner() {
+  state.partner = !state.partner;
+  document.getElementById('partner-toggle').classList.toggle('on', state.partner);
+  document.getElementById('partner-fields').classList.toggle('open', state.partner);
+  updateSummary();
+  renderLivePreview();
+}
+
+// ── Logo upload ───────────────────────────────────────────────────────────────
+function onLogoChange(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { toast('Logo must be under 2 MB', true); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    state.partnerLogo     = e.target.result;
+    state.partnerLogoName = file.name;
+    state.presetLogo      = '';
+    document.getElementById('preset-partner').value = '';
+    showLogoPreview(e.target.result, file.name, Math.round(file.size / 1024) + ' KB');
+  };
+  reader.readAsDataURL(file);
+}
+
+function onPresetPartner() {
+  var val = document.getElementById('preset-partner').value;
+  if (!val) return;
+  state.presetLogo      = val;
+  state.partnerLogo     = null;
+  state.partnerLogoName = val;
+  // Show filename without data (preset resolved at generation time)
+  showLogoPreview(null, val, 'preset from partners/');
+  // Extract partner name from filename heuristic
+  var nameMap = {
+    'Company-Cast-AI.png':              'Cast AI',
+    'Company-AWS.png':                  'Amazon Web Services',
+    'Company-aws-compute-optimizer.png':'AWS Compute Optimizer',
+    'Company-AWS-Cost-Explorer.png':    'AWS Cost Explorer',
+    'Company-AWS-Trusted-Advisor.png':  'AWS Trusted Advisor',
+    'Company-Azure.png':                'Microsoft Azure',
+    'Company-Azure-Cost-Management.png':'Azure Cost Management',
+    'Company-Datadog.png':              'Datadog',
+    'Company-Databricks.png':           'Databricks',
+    'Company-Google-Cloud.png':         'Google Cloud',
+    'Company-Jira.png':                 'Jira',
+    'Company-Kubernetes.png':           'Kubernetes',
+    'Company-Microsoft.png':            'Microsoft',
+    'Company-Microsoft-Teams.png':      'Microsoft Teams',
+    'Company-Notion.png':               'Notion',
+    'Company-PerfectScale.png':         'PerfectScale',
+    'Company-Slack.png':                'Slack',
+    'Company-Snowflake.png':            'Snowflake',
+    'Company-Terraform.png':            'Terraform',
+    'Company-Vantage.png':              'Vantage'
+  };
+  if (nameMap[val] && !document.getElementById('partner-name').value.trim()) {
+    document.getElementById('partner-name').value = nameMap[val];
+    state.partnerName = nameMap[val];
+  }
+}
+
+function showLogoPreview(dataUrl, name, meta) {
+  var drop  = document.getElementById('logo-drop');
+  var img   = document.getElementById('logo-preview');
+  var nameEl = document.getElementById('logo-name');
+  var metaEl = document.getElementById('logo-meta');
+  var clear  = document.getElementById('logo-clear');
+  drop.classList.add('has-logo');
+  if (dataUrl) { img.src = dataUrl; img.style.display = 'block'; }
+  else         { img.style.display = 'none'; }
+  nameEl.textContent = name;
+  metaEl.textContent = meta;
+  clear.classList.add('show');
+}
+
+function clearLogo() {
+  state.partnerLogo     = null;
+  state.partnerLogoName = '';
+  state.presetLogo      = '';
+  document.getElementById('logo-file').value = '';
+  document.getElementById('preset-partner').value = '';
+  var drop  = document.getElementById('logo-drop');
+  var img   = document.getElementById('logo-preview');
+  drop.classList.remove('has-logo');
+  img.src = ''; img.style.display = 'none';
+  document.getElementById('logo-name').textContent = 'No file selected';
+  document.getElementById('logo-meta').textContent = 'PNG or SVG, max 2 MB. Displayed at 42px height.';
+  document.getElementById('logo-clear').classList.remove('show');
+}
+
+// ── Slide count ───────────────────────────────────────────────────────────────
+function changeCount(delta) {
+  state.slideCount = Math.max(2, Math.min(40, state.slideCount + delta));
+  document.getElementById('count-val').textContent = state.slideCount;
+  updateSummary();
+  renderPreview();
+  renderLivePreview();
+}
+
+// ── Preview strip ─────────────────────────────────────────────────────────────
+function renderPreview() {
+  var el = document.getElementById('preview-mini');
+  var html = '';
+  for (var i = 0; i < state.slideCount; i++) {
+    var active = i === 0 ? ' active-slide' : '';
+    if (i === 0) {
+      // Cover
+      html += '<div class="preview-slide' + active + '">'
+        + '<div class="ps-cover">'
+        + '<div class="ps-cover-h">FinOps<br><span class="ps-cover-acc">Delivered.</span></div>'
+        + '</div></div>';
+    } else {
+      // Content
+      if (state.treatment === 'panel') {
+        html += '<div class="preview-slide' + active + '">'
+          + '<div class="ps-hl"><div class="ps-hl-text">Slide ' + (i+1) + '</div></div>'
+          + '<div class="ps-panel">'
+          + '<div class="ps-left"></div>'
+          + '<div class="ps-right"><div class="ps-cell"></div><div class="ps-cell"></div></div>'
+          + '</div>'
+          + '<div class="ps-rail"></div>'
+          + '</div>';
+      } else {
+        // Cards treatment — simple grid
+        html += '<div class="preview-slide' + active + '" style="padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:2px">'
+          + '<div style="background:rgba(255,255,255,0.05);border-radius:2px"></div>'
+          + '<div style="background:rgba(255,255,255,0.05);border-radius:2px"></div>'
+          + '<div style="background:rgba(255,255,255,0.05);border-radius:2px"></div>'
+          + '<div style="background:rgba(255,255,255,0.05);border-radius:2px"></div>'
+          + '</div>';
+      }
+    }
+  }
+  el.innerHTML = html;
+}
+
+// ── Summary ───────────────────────────────────────────────────────────────────
+function updateSummary() {
+  var fmtLabel = { html: 'HTML Deck', pptx: 'PPTX', json: 'Deck JSON' };
+  document.getElementById('gs-format').textContent    = fmtLabel[state.format] || state.format;
+  document.getElementById('gs-slides').textContent    = state.slideCount + ' slides';
+  document.getElementById('gs-partner').textContent   = state.partner ? (state.partnerName || 'partner') + ' co-branding' : 'no co-branding';
+  document.getElementById('gs-treatment').textContent = state.treatment === 'panel' ? 'Panel treatment' : 'Cards treatment';
+}
+
+function updateGenBtn() {
+  var labels = {
+    html: 'Generate HTML Deck',
+    pptx: serverOnline ? 'Generate for Export' : 'Generate Deck JSON',
+    json: 'Generate Deck JSON'
+  };
+  document.querySelector('#gen-btn span').textContent = labels[state.format] || 'Generate';
+}
+
+// ── Read current field values ─────────────────────────────────────────────────
+function readFields() {
+  state.title       = document.getElementById('deck-title').value.trim()    || 'FinOps Automation.';
+  state.accent      = document.getElementById('deck-accent').value.trim()   || 'Delivered.';
+  state.tagline     = document.getElementById('deck-tagline').value.trim();
+  state.meta        = document.getElementById('deck-meta').value.trim()     || 'OpenOps · 2026';
+  state.partnerName = document.getElementById('partner-name').value.trim()  || 'Partner';
+  renderLivePreview();
+}
+
+// ── Generate ──────────────────────────────────────────────────────────────────
+function generate() {
+  readFields();
+
+  // Resolve logo path/data
+  var logoSrc = 'skills/openops-design/assets/logo-exports/logo-hrz-white.png';
+  var partnerLogoSrc = null;
+  if (state.partner) {
+    if (state.partnerLogo) {
+      partnerLogoSrc = state.partnerLogo;  // base64
+    } else if (state.presetLogo) {
+      partnerLogoSrc = 'skills/openops-design/assets/logos/partners/' + state.presetLogo;
+    }
+  }
+
+  var metaStr = state.partner
+    ? state.partnerName + ' × OpenOps · ' + new Date().getFullYear()
+    : state.meta;
+
+  // Build slide JSON skeletons
+  var slides = [];
+
+  // ── Cover slide ──
+  var coverLayers = [
+    { type: 'image', id: 'cover-bg', src: 'skills/openops-design/assets/backgrounds/SLIDE-A-PATTERN-SLIDE-COVER-Mode-2-atmospheric-bg.png', x: 0, y: 0, w: 1920, h: 1080 },
+    { type: 'image', id: 'logo', src: logoSrc, x: 80, y: 64, w: 156, h: 42 },
+    { type: 'text', id: 'cv-meta', content: metaStr, x: 1560, y: 64, w: 280, h: 32,
+      style: { fontFamily: 'Inter', fontSize: 11, bold: true, color: '#8892a4', align: 'right' } },
+    { type: 'text', id: 'cv-eye', content: (state.partner ? state.partnerName.toUpperCase() + ' × OPENOPS · FINOPS AUTOMATION' : 'OPENOPS · FINOPS AUTOMATION'),
+      x: 80, y: 280, w: 1400, h: 28,
+      style: { fontFamily: 'Inter', fontSize: 13, bold: true, color: '#aaff00', align: 'left' } },
+    { type: 'text', id: 'cv-h1-white', content: state.title, x: 80, y: 316, w: 1400, h: 280,
+      style: { fontFamily: 'Satoshi', fontSize: 96, bold: true, color: '#ffffff', align: 'left', lineHeight: 0.96 } },
+    { type: 'text', id: 'cv-h1-lime', content: state.accent, x: 80, y: 600, w: 1400, h: 140,
+      style: { fontFamily: 'Satoshi', fontSize: 96, bold: true, color: '#aaff00', align: 'left', lineHeight: 0.96 } },
+    { type: 'text', id: 'cv-tagline', content: state.tagline, x: 80, y: 776, w: 760, h: 84,
+      style: { fontFamily: 'Satoshi', fontSize: 21, color: '#a8a8aa', align: 'left', lineHeight: 1.5 } }
+  ];
+  if (partnerLogoSrc) {
+    coverLayers.splice(2, 0, { type: 'image', id: 'partner-logo', src: partnerLogoSrc, x: 1600, y: 60, w: 'auto', h: 42 });
+  }
+  slides.push({ id: 'slide_01', template: 'cover', size: { w: 1920, h: 1080 },
+    background: { type: 'solid', color: '#0f0f14' }, layers: coverLayers });
+
+  // ── Content slides (skeleton) ──
+  var total = state.slideCount;
+  for (var i = 2; i <= total; i++) {
+    var isLast = i === total;
+    var pgStr  = String(i).padStart(2, '0');
+    var totStr = '/' + String(total).padStart(2, '0');
+
+    var layers = [
+      { type: 'image', id: 'bg', src: 'skills/openops-design/assets/backgrounds/OpenOps-BG-01.jpg', x: 0, y: 0, w: 1920, h: 1080 }
+    ];
+
+    if (state.treatment === 'panel') {
+      layers.push(
+        { type: 'shape', id: 'panel-shell', x: 0, y: 421, w: 1766, h: 576, style: { fill: '#ffffff', opacity: 0.10 } },
+        { type: 'shape', id: 'lstat-cell', x: 1, y: 422, w: 718, h: 574, style: { fill: '#0f1116', opacity: 0.62 } },
+        { type: 'shape', id: 'cell-0', x: 721, y: 422, w: 1044, h: 191, style: { fill: '#0f1116', opacity: 0.62 } },
+        { type: 'shape', id: 'cell-1', x: 721, y: 614, w: 1044, h: 191, style: { fill: '#0f1116', opacity: 0.62 } },
+        { type: 'shape', id: 'cell-2', x: 721, y: 806, w: 1044, h: 191, style: { fill: '#0f1116', opacity: 0.62 } }
+      );
+    } else {
+      // Cards treatment — 2x2 grid
+      layers.push(
+        { type: 'shape', id: 'card-tl', x: 80, y: 400, w: 840, h: 280, style: { fill: '#19191f', opacity: 1.0 } },
+        { type: 'shape', id: 'card-tr', x: 940, y: 400, w: 840, h: 280, style: { fill: '#19191f', opacity: 1.0 } },
+        { type: 'shape', id: 'card-bl', x: 80, y: 700, w: 840, h: 280, style: { fill: '#19191f', opacity: 1.0 } },
+        { type: 'shape', id: 'card-br', x: 940, y: 700, w: 840, h: 280, style: { fill: '#19191f', opacity: 1.0 } }
+      );
+    }
+
+    // HEADLINE zone
+    layers.push(
+      { type: 'image', id: 'logo', src: logoSrc, x: 80, y: 64, w: 156, h: 42 },
+      { type: 'text', id: 'meta', content: metaStr, x: 998, y: 54, w: 684, h: 32,
+        style: { fontFamily: 'Inter', fontSize: 11, bold: true, color: '#8892a4', align: 'right' } },
+      { type: 'text', id: 'title', content: isLast ? 'Thank You' : 'Slide ' + i + ' — Title', x: 80, y: 148, w: 1620, h: 180,
+        style: { fontFamily: 'Satoshi', fontSize: 50, bold: true, color: '#ffffff', align: 'left', lineHeight: 1.08 } },
+      { type: 'text', id: 'subtitle', content: isLast ? 'openops.com' : 'Subtitle or supporting line here.', x: 80, y: 356, w: 1400, h: 37,
+        style: { fontFamily: 'Satoshi', fontSize: 20, color: '#a8a8aa', align: 'left' } }
+    );
+
+    if (partnerLogoSrc) {
+      layers.splice(layers.findIndex(function(l){ return l.id === 'meta'; }), 0,
+        { type: 'image', id: 'partner-logo', src: partnerLogoSrc, x: 1600, y: 60, w: 'auto', h: 42 });
+    }
+
+    if (state.treatment === 'panel') {
+      layers.push(
+        { type: 'text', id: 'ls-eye', content: '— EYEBROW LABEL —', x: 72, y: 462, w: 614, h: 24,
+          style: { fontFamily: 'Inter', fontSize: 11, bold: true, color: '#58c8b2', align: 'left' } },
+        { type: 'text', id: 'ls-stat', content: '—', x: 72, y: 498, w: 614, h: 200,
+          style: { fontFamily: 'Inter', fontSize: 147, bold: true, color: '#aaff00', align: 'left', lineHeight: 0.90 } },
+        { type: 'text', id: 'ls-sub', content: 'Stat label here', x: 72, y: 720, w: 614, h: 48,
+          style: { fontFamily: 'Satoshi', fontSize: 27, bold: true, color: '#ffffff', align: 'left' } }
+      );
+    }
+
+    // RAIL
+    layers.push(
+      { type: 'image', id: 'rail-icon', src: 'skills/openops-design/assets/logo-exports/logo-symbol.png', x: 1823, y: 60, w: 40, h: 40 },
+      { type: 'text', id: 'rail-pg', content: pgStr, x: 1766, y: 918, w: 136, h: 100,
+        style: { fontFamily: 'Inter', fontSize: 51, bold: true, color: '#aaff00', align: 'right' } },
+      { type: 'text', id: 'rail-tot', content: totStr, x: 1766, y: 1006, w: 136, h: 26,
+        style: { fontFamily: 'Inter', fontSize: 13, color: '#8892a4', align: 'right' } }
+    );
+
+    slides.push({ id: 'slide_' + pgStr, template: state.treatment === 'panel' ? 'content-panel' : 'content-cards',
+      size: { w: 1920, h: 1080 }, background: { type: 'solid', color: '#0f0f14' }, layers: layers });
+  }
+
+  var deck = { slides: slides };
+  outputJson = JSON.stringify(deck, null, 2);
+  deckData   = null;  // reset so editor re-parses fresh JSON
+  document.getElementById('edit-btn').disabled = false;
+
+  // Show modal
+  showOutputModal();
+}
+
+// ── Output modal ──────────────────────────────────────────────────────────────
+function showOutputModal() {
+  var fmtLabel = { html: 'HTML Deck JSON', pptx: 'Deck JSON (PPTX)', json: 'Deck JSON' };
+  document.getElementById('modal-title').textContent = fmtLabel[state.format] || 'Deck JSON';
+
+  var noteStr, showCmd;
+  if (state.format === 'pptx') {
+    if (serverOnline) {
+      noteStr  = '<strong>Server ready.</strong> Click <strong>Export PPTX</strong> to download directly.';
+      showCmd  = false;
+    } else {
+      noteStr  = '<strong>Server offline.</strong> Start with <code style="background:var(--bg);padding:1px 5px;border-radius:4px;font-size:11px">python server.py</code> for one-click export, or download the JSON and run:';
+      showCmd  = true;
+    }
+  } else {
+    noteStr = '<strong>Next:</strong> download the JSON and pass it to your deck generator, or ask Claude to build the full HTML deck from this config.';
+    showCmd = false;
+  }
+
+  var previewLines = outputJson.split('\n').slice(0, 30).join('\n') + '\n  …';
+  var highlighted = previewLines
+    .replace(/("[\w-]+")\s*:/g, '<span class="kw">$1</span>:')
+    .replace(/:\s*("([^"]*)")/g, ': <span class="str">"$2"</span>');
+
+  document.getElementById('modal-body').innerHTML =
+    '<div class="note-box">' + noteStr + '</div>'
+    + (showCmd ? '<div class="code-block"><span class="str">python converter.py deck.json output.pptx</span></div>' : '')
+    + '<div class="modal-section-label">Deck JSON preview (' + state.slideCount + ' slides)</div>'
+    + '<div class="code-block">' + highlighted + '</div>';
+
+  // Update download button label
+  var dlBtn = document.getElementById('dl-btn');
+  if (state.format === 'pptx' && serverOnline) {
+    dlBtn.textContent = 'Export PPTX';
+  } else if (state.format === 'pptx') {
+    dlBtn.textContent = 'Download JSON';
+  } else {
+    dlBtn.textContent = 'Download';
+  }
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function copyOutput() {
+  if (!outputJson) return;
+  navigator.clipboard.writeText(outputJson).then(function(){ toast('JSON copied!'); });
+}
+
+async function downloadOutput() {
+  if (!outputJson) return;
+
+  if (state.format === 'pptx' && serverOnline) {
+    var btn = document.getElementById('dl-btn');
+    btn.textContent = 'Exporting…';
+    btn.disabled = true;
+    try {
+      var resp = await fetch('http://localhost:' + SERVER_PORT + '/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: outputJson
+      });
+      if (!resp.ok) {
+        var err = await resp.json().catch(function() { return { error: resp.statusText }; });
+        throw new Error(err.error || resp.statusText);
+      }
+      var blob = await resp.blob();
+      var url  = URL.createObjectURL(blob);
+      var a    = document.createElement('a');
+      a.href     = url;
+      a.download = 'openops-deck-' + new Date().toISOString().slice(0,10) + '.pptx';
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      toast('PPTX downloaded!');
+      closeModal();
+    } catch(e) {
+      toast('Export failed: ' + e.message, true);
+      btn.textContent = 'Export PPTX';
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  // Fallback: download JSON
+  var fname = 'openops-deck-' + new Date().toISOString().slice(0,10) + '.json';
+  var a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(outputJson);
+  a.download = fname;
+  a.click();
+  toast(state.format === 'pptx' ? 'JSON saved — run: python converter.py deck.json output.pptx' : 'Downloaded ' + fname);
+}
+
+// ── Help ──────────────────────────────────────────────────────────────────────
+function showHelp() { document.getElementById('help-modal').classList.add('open'); }
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isErr ? 'var(--red)' : '';
+  t.style.color      = isErr ? '#fff' : '';
+  t.className = 'toast show';
+  clearTimeout(t.__timer);
+  t.__timer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+
+// ── Drag-and-drop logo ────────────────────────────────────────────────────────
+(function() {
+  var drop = document.getElementById('logo-drop');
+  drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.style.borderColor = 'var(--green)'; });
+  drop.addEventListener('dragleave', function(){ drop.style.borderColor = ''; });
+  drop.addEventListener('drop', function(e) {
+    e.preventDefault();
+    drop.style.borderColor = '';
+    var file = e.dataTransfer.files[0];
+    if (!file || !file.type.match(/image\//)) return;
+    var fakeInput = { files: [file] };
+    onLogoChange(fakeInput);
+  });
+})();
+
+// ── Gap 1: Live preview ────────────────────────────────────────────────────────
+var previewSlide = 0;
+
+function updatePreviewScale() {
+  var stage = document.getElementById('preview-stage');
+  var inner = document.getElementById('preview-inner');
+  if (!stage || !inner) return;
+  var scale = stage.clientWidth / 1920;
+  inner.style.transform = 'scale(' + scale + ')';
+  stage.style.height = Math.round(1080 * scale) + 'px';
+}
+
+function renderLivePreview() {
+  var inner = document.getElementById('preview-inner');
+  if (!inner) return;
+  if (previewSlide >= state.slideCount) previewSlide = state.slideCount - 1;
+  var isCover = previewSlide === 0;
+  var isLast  = previewSlide >= state.slideCount - 1 && !isCover;
+  var html;
+  if (isCover)      html = renderCoverPreview();
+  else if (isLast)  html = renderClosingPreview();
+  else if (state.treatment === 'panel') html = renderPanelSlidePreview();
+  else              html = renderCardsSlidePreview();
+  inner.innerHTML = html;
+  updatePreviewScale();
+  var label = isCover ? 'Cover' : (isLast ? 'Closing' : 'Slide ' + (previewSlide + 1));
+  document.getElementById('prev-label').textContent = label + ' / ' + state.slideCount;
+}
+
+function _esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+function renderCoverPreview() {
+  var t  = _esc(state.title   || 'FinOps Automation.');
+  var a  = _esc(state.accent  || 'Delivered.');
+  var tg = _esc(state.tagline || '').replace(/\n/g,'<br>');
+  var pn = _esc(state.partnerName || 'Partner');
+  return '<div style="width:1920px;height:1080px;background:linear-gradient(135deg,#0a0e1a 0%,#0f1529 60%,#0d1220 100%);position:relative;overflow:hidden;font-family:Inter,sans-serif;">'
+    +'<div style="position:absolute;inset:0;background:radial-gradient(ellipse 900px 600px at 72% 50%,rgba(30,60,120,0.22) 0%,transparent 70%)"></div>'
+    +'<div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#aaff00 0%,transparent 55%)"></div>'
+    +'<div style="position:absolute;top:60px;left:80px;background:#aaff00;border-radius:4px;padding:6px 14px;font-size:20px;font-weight:800;color:#0f0f14">OpenOps</div>'
+    +(state.partner
+      ? '<div style="position:absolute;top:68px;right:80px;font-size:22px;color:#8892a4;font-weight:600">'+pn+' × OpenOps · 2026</div>'
+      : '<div style="position:absolute;top:68px;right:80px;font-size:22px;color:#8892a4;font-weight:600">OpenOps · 2026</div>')
+    +'<div style="position:absolute;top:330px;left:80px;font-size:20px;font-weight:700;color:#8892a4;letter-spacing:0.14em">OPENOPS · FINOPS AUTOMATION</div>'
+    +'<div style="position:absolute;top:378px;left:80px;width:60px;height:4px;background:#aaff00;border-radius:2px"></div>'
+    +'<div style="position:absolute;top:398px;left:80px;font-size:108px;font-weight:800;color:#ffffff;line-height:1.05;letter-spacing:-0.02em">'+t+'</div>'
+    +'<div style="position:absolute;top:532px;left:80px;font-size:108px;font-weight:800;color:#aaff00;line-height:1.05;letter-spacing:-0.02em">'+a+'</div>'
+    +'<div style="position:absolute;top:672px;left:80px;width:680px;font-size:26px;color:#8892a4;line-height:1.55">'+tg+'</div>'
+    +(state.partner ? '<div style="position:absolute;top:50%;right:120px;transform:translateY(-50%);width:580px;height:180px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:38px;color:rgba(255,255,255,0.18)">'+pn+'</div>' : '')
+    +'</div>';
+}
+
+function renderPanelSlidePreview() {
+  var pg  = String(previewSlide + 1).padStart(2, '0');
+  var tot = '/' + String(state.slideCount).padStart(2, '0');
+  return '<div style="width:1920px;height:1080px;background:linear-gradient(135deg,#0a0e1a 0%,#0f1529 60%,#0d1220 100%);position:relative;overflow:hidden;font-family:Inter,sans-serif;">'
+    +'<div style="position:absolute;inset:0;background:radial-gradient(ellipse 800px 500px at 80% 50%,rgba(20,50,100,0.18) 0%,transparent 70%)"></div>'
+    +'<div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#aaff00 0%,transparent 50%)"></div>'
+    +'<div style="position:absolute;top:50px;left:80px;background:#aaff00;border-radius:4px;padding:5px 12px;font-size:17px;font-weight:800;color:#0f0f14">OpenOps</div>'
+    +'<div style="position:absolute;top:50px;right:80px;font-size:22px;font-weight:700;color:#8892a4">'+pg+'<span style="color:#3d4758">'+tot+'</span></div>'
+    +'<div style="position:absolute;top:98px;left:80px;font-size:52px;font-weight:800;color:#fff;line-height:1">Section Headline</div>'
+    +'<div style="position:absolute;top:158px;left:80px;width:50px;height:3px;background:#aaff00;border-radius:2px"></div>'
+    +'<div style="position:absolute;top:186px;left:80px;width:680px;bottom:56px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:36px;">'
+    +'<div style="font-size:30px;font-weight:700;color:#fff;margin-bottom:14px">Key Point</div>'
+    +'<div style="font-size:22px;color:#8892a4;line-height:1.55">Detail content from your brief appears in the generated output.</div>'
+    +'</div>'
+    +'<div style="position:absolute;top:186px;left:800px;right:80px;bottom:56px;display:flex;flex-direction:column;gap:20px">'
+    +'<div style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px"></div>'
+    +'<div style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px"></div>'
+    +'</div>'
+    +'<div style="position:absolute;bottom:0;left:0;right:0;height:44px;background:rgba(0,0,0,0.35);display:flex;align-items:center;padding:0 80px">'
+    +'<div style="font-size:16px;color:#3d4758">OpenOps Platform</div>'
+    +'<div style="flex:1"></div>'
+    +'<div style="font-size:16px;color:#3d4758">CONFIDENTIAL</div>'
+    +'</div>'
+    +'</div>';
+}
+
+function renderCardsSlidePreview() {
+  var pg  = String(previewSlide + 1).padStart(2, '0');
+  var tot = '/' + String(state.slideCount).padStart(2, '0');
+  return '<div style="width:1920px;height:1080px;background:linear-gradient(135deg,#0a0e1a 0%,#0f1529 60%,#0d1220 100%);position:relative;overflow:hidden;font-family:Inter,sans-serif;">'
+    +'<div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#aaff00 0%,transparent 50%)"></div>'
+    +'<div style="position:absolute;top:50px;left:80px;background:#aaff00;border-radius:4px;padding:5px 12px;font-size:17px;font-weight:800;color:#0f0f14">OpenOps</div>'
+    +'<div style="position:absolute;top:50px;right:80px;font-size:22px;font-weight:700;color:#8892a4">'+pg+'<span style="color:#3d4758">'+tot+'</span></div>'
+    +'<div style="position:absolute;top:98px;left:80px;font-size:52px;font-weight:800;color:#fff;line-height:1">Section Headline</div>'
+    +'<div style="position:absolute;top:186px;left:80px;right:80px;bottom:56px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px">'
+    +'<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px"></div>'
+    +'<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px"></div>'
+    +'<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px"></div>'
+    +'<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px"></div>'
+    +'</div>'
+    +'</div>';
+}
+
+function renderClosingPreview() {
+  return '<div style="width:1920px;height:1080px;background:linear-gradient(135deg,#0a0e1a 0%,#0f1529 100%);position:relative;overflow:hidden;font-family:Inter,sans-serif;">'
+    +'<div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#aaff00 0%,transparent 60%)"></div>'
+    +'<div style="position:absolute;top:50px;left:80px;background:#aaff00;border-radius:4px;padding:5px 12px;font-size:17px;font-weight:800;color:#0f0f14">OpenOps</div>'
+    +'<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">'
+    +'<div style="font-size:88px;font-weight:800;color:#fff;margin-bottom:18px">Thank you.</div>'
+    +'<div style="font-size:28px;color:#aaff00;font-weight:600">openops.com</div>'
+    +'</div>'
+    +'</div>';
+}
+
+function prevPreview() {
+  if (previewSlide > 0) { previewSlide--; renderLivePreview(); }
+}
+function nextPreview() {
+  if (previewSlide < state.slideCount - 1) { previewSlide++; renderLivePreview(); }
+}
+
+// ── Gap 2: Slide editor ────────────────────────────────────────────────────────
+var deckData    = null;
+var editorSlide = 0;
+
+function openEditor() {
+  if (!outputJson) { toast('Generate first.', true); return; }
+  if (!deckData) {
+    try { deckData = JSON.parse(outputJson); } catch(e) { toast('JSON parse error.', true); return; }
+  }
+  document.getElementById('editor-wrap').classList.add('open');
+  renderSlideList();
+  selectSlide(0);
+  document.getElementById('editor-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeEditor() {
+  document.getElementById('editor-wrap').classList.remove('open');
+}
+
+function renderSlideList() {
+  if (!deckData) return;
+  var html = '';
+  (deckData.slides || []).forEach(function(sl, i) {
+    var num = String(i + 1).padStart(2, '0');
+    var isAct = i === editorSlide ? ' active' : '';
+    html += '<div class="editor-slide-thumb' + isAct + '" onclick="selectSlide(' + i + ')">'
+      + '<span class="est-num">' + num + '</span>'
+      + '<span class="est-body"><span class="est-type">' + _esc(sl.template || sl.id || 'slide') + '</span></span>'
+      + '</div>';
+  });
+  document.getElementById('editor-slides').innerHTML = html;
+}
+
+function selectSlide(idx) {
+  editorSlide = idx;
+  document.querySelectorAll('.editor-slide-thumb').forEach(function(el, i) {
+    el.classList.toggle('active', i === idx);
+  });
+  renderSlideFields();
+}
+
+function renderSlideFields() {
+  if (!deckData) return;
+  var sl = (deckData.slides || [])[editorSlide];
+  if (!sl) { document.getElementById('editor-fields').innerHTML = ''; return; }
+  var html = '<div class="ef-slide-label">Slide ' + (editorSlide + 1) + ' — ' + _esc(sl.id || sl.template || 'content') + '</div>';
+  (sl.layers || []).forEach(function(layer, li) {
+    if (layer.type !== 'text' && layer.type !== 'list') return;
+    var fieldId = 'ef-' + editorSlide + '-' + li;
+    var label   = _esc(layer.id || ('Layer ' + li));
+    var val     = layer.type === 'text' ? (layer.content || '') : (layer.items || []).join('\n');
+    var isMulti = val.indexOf('\n') >= 0 || val.length > 80;
+    html += '<div class="ef-field"><label for="' + fieldId + '">' + label + '</label>';
+    if (isMulti) {
+      html += '<textarea id="' + fieldId + '" rows="3" data-slide="' + editorSlide + '" data-layer="' + li + '" data-type="' + layer.type + '">' + _esc(val) + '</textarea>';
+    } else {
+      html += '<input type="text" id="' + fieldId + '" value="' + _esc(val) + '" data-slide="' + editorSlide + '" data-layer="' + li + '" data-type="' + layer.type + '">';
+    }
+    html += '</div>';
+  });
+  var total = (deckData.slides || []).length;
+  html += '<div class="ef-nav">'
+    + (editorSlide > 0 ? '<button class="btn" onclick="selectSlide(' + (editorSlide - 1) + ')">← Prev</button>' : '<div></div>')
+    + (editorSlide < total - 1 ? '<button class="btn" onclick="selectSlide(' + (editorSlide + 1) + ')">Next →</button>' : '<div></div>')
+    + '</div>';
+  document.getElementById('editor-fields').innerHTML = html;
+}
+
+function applyEdits() {
+  if (!deckData) return;
+  document.querySelectorAll('#editor-fields [data-slide]').forEach(function(el) {
+    var si    = parseInt(el.dataset.slide, 10);
+    var li    = parseInt(el.dataset.layer, 10);
+    var type  = el.dataset.type;
+    var layer = ((deckData.slides || [])[si] || {}).layers;
+    if (!layer || !layer[li]) return;
+    if (type === 'text')      layer[li].content = el.value;
+    else if (type === 'list') layer[li].items   = el.value.split('\n').filter(Boolean);
+  });
+  outputJson = JSON.stringify(deckData, null, 2);
+  toast('Changes applied!');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderPreview();
+renderLivePreview();
+updateSummary();
+checkServer();
+setInterval(checkServer, 10000);
+window.addEventListener('resize', updatePreviewScale);
+
+// Watch inputs for live summary + preview update
+['deck-title','deck-accent','deck-tagline','deck-meta','partner-name'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener('input', function() { readFields(); updateSummary(); });
+});
+</script>
+</body>
+</html>

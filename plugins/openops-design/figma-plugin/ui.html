@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0f0f14;
+    --bg2:      #121217;
+    --bg3:      #19191f;
+    --border:   #252529;
+    --border2:  #505054;
+    --text:     #ffffff;
+    --muted:    #a8a8aa;
+    --green:    #aaff00;
+    --green-on: #0f0f14;
+    --cyan:     #58c8b2;
+    --amber:    #e9a333;
+    --red:      #ea6d6d;
+    --r6: 6px; --r8: 8px; --r10: 10px; --r15: 15px;
+  }
+
+  html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    user-select: none;
+    overflow: hidden;
+    width: 320px;
+    height: 100%;
+  }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    height: 100%;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 26px; height: 26px; flex-shrink: 0;
+  }
+  .header-text { flex: 1; }
+  .brand {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .brand span { color: var(--green); }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .conn-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r15);
+    padding: 5px 10px;
+    flex-shrink: 0;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    background: var(--border2);
+    transition: background .3s;
+  }
+  .dot.connecting { background: var(--amber); animation: pulse 1.4s ease-in-out infinite; }
+  .dot.active     { background: var(--green); box-shadow: 0 0 6px rgba(170,255,0,0.5); animation: glow 2s ease-in-out infinite; }
+  .dot.error      { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+  @keyframes glow  { 0%,100%{box-shadow:0 0 4px rgba(170,255,0,.35)} 50%{box-shadow:0 0 10px rgba(170,255,0,.8)} }
+
+  .conn-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .conn-label .state     { color: var(--text); }
+  .conn-label .state.ok  { color: var(--green); }
+  .conn-label .state.err { color: var(--red); }
+
+  /* ── File info section ── */
+  .file-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .file-icon {
+    width: 28px; height: 28px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .file-icon svg { opacity: .6; }
+  .file-meta { flex: 1; min-width: 0; }
+  .file-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-counts {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .count-val { color: var(--text); font-weight: 600; }
+
+  /* ── Actions ── */
+  .action-section {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  /* ── Enforce section ── */
+  .enforce-section {
+    padding: 10px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .enforce-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .enforce-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    flex: 1;
+  }
+  .enforce-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .enforce-btns .btn {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .enforce-result {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    display: none;
+  }
+  .enforce-result.show { display: block; }
+  .enforce-result .stat-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .enforce-result .stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r6);
+    padding: 3px 7px;
+  }
+  .enforce-result .stat-n { font-weight: 700; color: var(--green); }
+  .enforce-result .stat-label { color: var(--muted); }
+  .enforce-result .stat.warn .stat-n { color: var(--amber); }
+  .enforce-result .stat.err  .stat-n { color: var(--red); }
+  .enforce-result .err-msg { color: var(--red); margin-top: 4px; }
+  .btn {
+    flex: 1;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: var(--r8);
+    border: 1px solid var(--border2);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .08s;
+    white-space: nowrap;
+  }
+  .btn:hover  { background: rgba(255,255,255,0.08); border-color: rgba(170,255,0,0.4); }
+  .btn:active { background: rgba(170,255,0,0.1); transform: scale(0.98); }
+  .btn.primary {
+    background: var(--green);
+    color: var(--green-on);
+    border-color: var(--green);
+  }
+  .btn.primary:hover  { background: #c0ff26; border-color: #c0ff26; }
+  .btn.primary:active { background: #99e600; }
+  .btn:disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+  /* ── Loading bar ── */
+  .load-bar {
+    height: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+    overflow: hidden;
+    display: none;
+  }
+  .load-bar.active { display: block; }
+  .load-bar-fill {
+    height: 100%;
+    width: 40%;
+    background: var(--green);
+    border-radius: 2px;
+    animation: sweep 1.2s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    0%   { transform: translateX(-120%); }
+    100% { transform: translateX(320px); }
+  }
+
+  /* ── Token panel ── */
+  .token-panel {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .token-panel.open { display: flex; }
+
+  .panel-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    padding: 0 16px;
+    gap: 4px;
+  }
+  .tab {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 12px;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: color .12s, border-color .12s;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--green); border-color: var(--green); font-weight: 600; }
+
+  .panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 16px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  /* ── Color tokens ── */
+  .color-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+  }
+  .token-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: var(--r6);
+    cursor: default;
+    transition: background .1s;
+  }
+  .token-row:hover { background: rgba(255,255,255,0.04); }
+  .token-swatch {
+    width: 24px; height: 24px;
+    border-radius: var(--r6);
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .token-info { flex: 1; min-width: 0; }
+  .token-name {
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .token-var {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .token-hex {
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .coll-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 12px 8px 4px;
+  }
+  .coll-label:first-child { padding-top: 4px; }
+
+  /* ── Type styles ── */
+  .type-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+  }
+  .style-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--r6);
+    transition: background .1s;
+  }
+  .style-row:hover { background: rgba(255,255,255,0.04); }
+  .style-preview {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .style-meta { flex: 1; min-width: 0; }
+  .style-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .style-detail {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .style-detail .fam { color: var(--cyan); }
+  .style-size-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* ── CSS block ── */
+  .css-wrap {
+    padding-top: 8px;
+  }
+  .css-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r10);
+    padding: 12px 14px;
+    font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.65;
+    white-space: pre;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .css-block::-webkit-scrollbar { height: 4px; }
+  .css-block::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  .css-block .prop { color: var(--cyan); }
+  .css-block .val  { color: var(--green); }
+  .css-block .punc { color: var(--border2); }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .empty-state strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+  /* ── Capture section ── */
+  .capture-section {
+    padding: 10px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .capture-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .capture-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    flex: 1;
+  }
+  .capture-sel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r8);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    transition: border-color .2s;
+  }
+  .capture-sel.has-sel { border-color: rgba(170,255,0,.35); }
+  .capture-sel-icon {
+    width: 28px; height: 28px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--muted);
+    transition: color .2s, border-color .2s;
+  }
+  .capture-sel.has-sel .capture-sel-icon { color: var(--green); border-color: rgba(170,255,0,.4); }
+  .capture-sel-info { flex: 1; min-width: 0; }
+  .capture-sel-name {
+    font-size: 12px; font-weight: 500; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .capture-sel-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* ── Library items ── */
+  .lib-thumb {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r6);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--muted);
+  }
+  .lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: var(--green-on);
+    font-size: 11px; font-weight: 700;
+    padding: 5px 14px; border-radius: var(--r15);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <!-- Header -->
+  <div class="header">
+    <svg class="logo-mark" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16.1728 30.6983C17.2733 30.0022 18.774 30.1016 19.8745 30.6983L29.4791 36.2677C30.6796 36.9639 31.3799 38.1574 31.48 39.4503C31.48 42.235 32.9807 44.9202 35.4819 46.412C39.3837 48.6 44.2859 47.3071 46.587 43.4284C48.788 39.5497 47.4874 34.6765 43.5856 32.389C40.9844 30.8972 37.983 30.9967 35.4819 32.389C34.3813 32.9858 32.8806 32.9858 31.7801 32.389L22.1756 26.8196C21.0751 26.1234 20.2747 25.0295 20.1747 23.7366C20.1747 22.4437 20.9751 21.2502 22.0756 20.6535L31.68 15.0841C32.8806 14.3879 34.2813 14.2885 35.3818 15.0841C37.7829 16.4764 40.7843 16.5759 43.3855 15.0841C44.486 14.3879 45.9867 14.4874 47.0872 15.0841L56.6917 20.6535C57.8922 21.3497 58.5926 22.5431 58.6926 23.836C58.6926 26.8196 60.2934 29.306 62.6945 30.6983C63.795 31.3945 64.4954 32.588 64.4954 33.8809V44.9202C64.4954 46.2131 63.895 47.506 62.6945 48.2022C60.2934 49.5945 58.6926 52.1804 58.6926 55.0645C58.6926 56.3574 57.8923 57.5509 56.7918 58.2471L47.1873 63.8164C45.9867 64.5126 44.5861 64.6121 43.4856 63.9159C40.8844 62.4241 37.883 62.5235 35.4819 63.9159C34.3813 64.6121 32.8806 64.5126 31.7801 63.9159L22.1756 58.3465C20.975 57.6503 20.2747 56.4569 20.1747 55.164C20.1747 52.3793 18.674 49.694 16.1728 48.2022C12.271 46.0142 7.36874 47.3071 5.06767 51.1858C2.86664 55.0645 4.16725 59.9378 8.06907 62.2252C10.6703 63.717 13.6716 63.6176 16.1728 62.2252C17.2733 61.529 18.774 61.6285 19.8745 62.2252L29.4791 67.7946C30.6796 68.4908 31.3799 69.6842 31.48 70.9771C31.48 73.7618 32.9807 76.4471 35.4819 77.9389C39.3837 80.1269 44.2859 78.834 46.587 74.9553C47.2873 73.6624 47.6875 72.3695 47.6875 70.9771C47.6875 69.6842 48.4879 68.4908 49.5884 67.7946L59.1928 62.2252C60.3934 61.529 61.7941 61.4295 62.8946 62.1257C64.0951 62.8219 65.3957 63.2197 66.8964 63.2197C71.3985 63.2197 75.0002 59.6394 75.0002 55.164C75.0002 50.6885 73.3995 49.5945 70.9984 48.2022C69.8979 47.506 69.1975 46.3126 69.1975 45.0197V33.9803C69.1975 32.6874 69.7978 31.3945 70.9984 30.6983C73.3995 29.306 75.0002 26.7202 75.0002 23.7366C75.0002 19.2612 71.3985 15.6808 66.8964 15.6808C62.3943 15.6808 64.0951 16.0786 62.8946 16.7748C61.7941 17.471 60.2934 17.3715 59.1928 16.7748L49.5884 11.2054C48.3878 10.5092 47.6875 9.31576 47.5875 8.02286C47.5875 6.63051 47.1873 5.33761 46.487 4.04471C44.286 0.166015 39.2836 -1.12688 35.3818 1.0611C32.7806 2.55291 31.3799 5.23816 31.3799 8.02286C31.3799 9.31576 30.5796 10.5092 29.4791 11.2054L19.8745 16.7748C18.674 17.471 17.2733 17.5704 16.1728 16.7748C13.7717 15.3825 10.6703 15.283 8.16909 16.7748C4.26727 18.9628 2.96667 23.9355 5.16769 27.8142C7.36871 31.6929 12.371 32.9858 16.1728 30.7978" fill="#AAFF00"/>
+    </svg>
+    <div class="header-text">
+      <div class="brand">Open<span>Ops</span> Bridge</div>
+      <div class="brand-sub">Design token bridge</div>
+    </div>
+    <div class="conn-pill">
+      <div class="dot connecting" id="dot"></div>
+      <div class="conn-label">MCP <span class="state" id="state">connecting</span></div>
+    </div>
+  </div>
+
+  <!-- File info -->
+  <div class="file-section">
+    <div class="file-icon">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="9" height="12" rx="2" stroke="#a8a8aa" stroke-width="1.2"/>
+        <path d="M4 4.5h4M4 7h4M4 9.5h2" stroke="#a8a8aa" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="file-meta">
+      <div class="file-name" id="file-name">Loading file…</div>
+      <div class="file-counts">
+        <span class="count-val" id="var-count">—</span> vars
+        &nbsp;·&nbsp;
+        <span class="count-val" id="style-count">—</span> styles
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-section">
+    <button class="btn primary" id="btn-tokens" onclick="loadTokens()">Export Tokens</button>
+    <button class="btn" id="btn-css" onclick="copyCss()" disabled>Copy CSS</button>
+  </div>
+
+  <!-- Capture to library -->
+  <div class="capture-section">
+    <div class="capture-header">
+      <div class="capture-title">Capture to library</div>
+    </div>
+    <div class="capture-sel" id="capture-sel">
+      <div class="capture-sel-icon" id="capture-sel-icon">◻</div>
+      <div class="capture-sel-info">
+        <div class="capture-sel-name" id="capture-sel-name">Nothing selected</div>
+        <div class="capture-sel-meta" id="capture-sel-meta">Select a frame or component</div>
+      </div>
+    </div>
+    <button class="btn primary" id="btn-capture" onclick="captureSelection()" disabled>Capture Selection</button>
+  </div>
+
+  <!-- Enforce tokens -->
+  <div class="enforce-section">
+    <div class="enforce-header">
+      <div class="enforce-title">Enforce tokens</div>
+    </div>
+    <div class="enforce-btns">
+      <button class="btn" id="btn-sel"  onclick="enforceTokens('selection')">Selection</button>
+      <button class="btn" id="btn-page" onclick="enforceTokens('page')">Full Page</button>
+    </div>
+    <div class="enforce-result" id="enforce-result"></div>
+  </div>
+
+  <!-- Loading bar (shown during export) -->
+  <div class="load-bar" id="load-bar"><div class="load-bar-fill"></div></div>
+
+  <!-- Token panel (hidden until tokens load) -->
+  <div class="token-panel" id="token-panel">
+    <div class="panel-tabs">
+      <div class="tab active" id="tab-colors"  onclick="showTab('colors')">Colors</div>
+      <div class="tab"        id="tab-styles"  onclick="showTab('styles')">Type</div>
+      <div class="tab"        id="tab-css"     onclick="showTab('css')">CSS</div>
+      <div class="tab"        id="tab-library" onclick="showTab('library')">Library</div>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">CSS copied!</div>
+
+<script>
+// ============================================================================
+// STATE
+// ============================================================================
+var __pendingRequests = new Map();
+var __varsData        = null;
+var __varsReady       = false;
+var __tokenData       = null;
+var __styleData       = null;
+var __cssText         = '';
+var __reqCounter      = 0;
+var __activeTab       = 'colors';
+var __panelOpen       = false;
+var __captureData     = null;   // last capture waiting for Claude to pick up
+var __captureSession  = [];     // all captures this session
+
+// ============================================================================
+// PLUGIN COMMAND INFRASTRUCTURE
+// ============================================================================
+function sendCmd(type, params, timeoutMs) {
+  timeoutMs = timeoutMs || 12000;
+  return new Promise(function(resolve, reject) {
+    var id = type + '_' + (++__reqCounter) + '_' + Date.now();
+    var timer = setTimeout(function() {
+      __pendingRequests.delete(id);
+      reject(new Error(type + ' timed out'));
+    }, timeoutMs);
+    __pendingRequests.set(id, { resolve: resolve, reject: reject, timer: timer });
+    var msg = Object.assign({ type: type, requestId: id }, params || {});
+    parent.postMessage({ pluginMessage: msg }, '*');
+  });
+}
+
+window.executeCode          = function(code, t) { return sendCmd('EXECUTE_CODE', { code: code, timeout: t || 5000 }, (t||5000)+2000); };
+window.refreshVariables     = function()        { return sendCmd('REFRESH_VARIABLES', {}, 300000); };
+window.getOpenOpsTokens     = function()        { return sendCmd('GET_OPENOPS_TOKENS', {}, 30000); };
+window.getOpenOpsTextStyles = function()        { return sendCmd('GET_OPENOPS_TEXT_STYLES', {}, 10000); };
+window.getSelectionMetadata = function()        { return sendCmd('GET_SELECTION_METADATA', {}, 10000); };
+window.exportNodePng        = function()        { return sendCmd('EXPORT_NODE_PNG', {}, 30000); };
+
+// ============================================================================
+// WEBSOCKET BRIDGE (MCP connectivity, ports 9223–9232)
+// ============================================================================
+(function() {
+  var START = 9223, END = 9232;
+  var connections = [];
+
+  var methodMap = {
+    'EXECUTE_CODE':            function(p) { return window.executeCode(p.code, p.timeout); },
+    'REFRESH_VARIABLES':       function()  { return window.refreshVariables(); },
+    'GET_OPENOPS_TOKENS':      function()  { return window.getOpenOpsTokens(); },
+    'GET_OPENOPS_TEXT_STYLES': function()  { return window.getOpenOpsTextStyles(); },
+    'GET_FILE_INFO':           function()  { return sendCmd('GET_FILE_INFO', {}); },
+    'GET_VARIABLES_DATA': function() {
+      if (__varsReady && __varsData) return Promise.resolve(__varsData);
+      return Promise.reject(new Error('Variables not ready'));
+    },
+    'GET_PENDING_CAPTURE': function() {
+      if (!__captureData) return Promise.reject(new Error('No pending capture'));
+      var d = __captureData;
+      __captureData = null;   // consume it
+      return Promise.resolve(d);
+    },
+    'GET_CAPTURE_SESSION': function() {
+      return Promise.resolve(__captureSession);
+    }
+  };
+
+  function broadcast(msg) {
+    var json = JSON.stringify(msg);
+    connections.forEach(function(c) {
+      if (c.ws.readyState === 1) try { c.ws.send(json); } catch(e){}
+    });
+  }
+  window.__wsBroadcast = broadcast;
+
+  function attach(ws, port) {
+    ws.onmessage = function(ev) {
+      try {
+        var m = JSON.parse(ev.data);
+        if (m.type === 'SERVER_HELLO') return;
+        if (!m.id || !m.method) return;
+        var handler = methodMap[m.method];
+        if (!handler) { ws.send(JSON.stringify({ id: m.id, error: 'Unknown: ' + m.method })); return; }
+        Promise.resolve(handler(m.params || {}))
+          .then(function(r)  { if (ws.readyState===1) ws.send(JSON.stringify({ id: m.id, result: r })); })
+          .catch(function(e) { if (ws.readyState===1) ws.send(JSON.stringify({ id: m.id, error: e.message||String(e) })); });
+      } catch(e) {}
+    };
+    ws.onclose = function() {
+      connections = connections.filter(function(c) { return c.ws !== ws; });
+      updateState();
+      setTimeout(function() { tryPort(port); }, 3000);
+    };
+    ws.onerror = function() {};
+  }
+
+  function init(ws) {
+    if (__varsReady && __varsData) ws.send(JSON.stringify({ type: 'VARIABLES_DATA', data: __varsData }));
+    sendCmd('GET_FILE_INFO', {}).then(function(info) {
+      if (ws.readyState===1) ws.send(JSON.stringify({ type: 'FILE_INFO', data: info.fileInfo || info }));
+    }).catch(function(){});
+  }
+
+  function updateState() {
+    var live = connections.filter(function(c){ return c.ws.readyState===1; });
+    if (live.length > 0) {
+      setStatus('active', 'connected ×' + live.length);
+    } else {
+      setStatus('connecting', 'connecting');
+    }
+  }
+
+  function tryPort(port) {
+    if (connections.some(function(c){ return c.port===port && c.ws.readyState<=1; })) return;
+    try {
+      var ws = new WebSocket('ws://localhost:' + port);
+      var t  = setTimeout(function(){ if (ws.readyState!==1) ws.close(); }, 2500);
+      ws.onopen = function() {
+        clearTimeout(t);
+        connections.push({ port: port, ws: ws });
+        updateState();
+        attach(ws, port);
+        init(ws);
+      };
+      ws.onerror = function(){ clearTimeout(t); };
+      ws.onclose = function(){ clearTimeout(t); };
+    } catch(e) {}
+  }
+
+  function scan() {
+    for (var p = START; p <= END; p++) tryPort(p);
+  }
+
+  scan();
+  setInterval(scan, 15000);
+
+  window.__wsForwardVariables = function(d) { broadcast({ type: 'VARIABLES_DATA', data: d }); };
+})();
+
+// ============================================================================
+// PLUGIN MESSAGE HANDLER
+// ============================================================================
+window.onmessage = function(ev) {
+  var msg = ev.data && ev.data.pluginMessage;
+  if (!msg) return;
+
+  function resolve(id, payload) {
+    var req = __pendingRequests.get(id);
+    if (!req) return;
+    clearTimeout(req.timer);
+    __pendingRequests.delete(id);
+    req.resolve(payload);
+  }
+
+  switch (msg.type) {
+
+    case 'VARIABLES_DATA':
+      __varsData  = msg.data;
+      __varsReady = true;
+      updateVarCount(msg.data);
+      if (window.__wsBroadcast) window.__wsBroadcast({ type: 'VARIABLES_DATA', data: msg.data });
+      break;
+
+    case 'GET_FILE_INFO_RESULT':
+      if (msg.fileInfo) setFileName(msg.fileInfo.name);
+      resolve(msg.requestId, { success: true, fileInfo: msg.fileInfo });
+      break;
+
+    case 'EXECUTE_CODE_RESULT':
+      resolve(msg.requestId, { success: msg.success, result: msg.result, error: msg.error });
+      break;
+
+    case 'REFRESH_VARIABLES_RESULT':
+      resolve(msg.requestId, { success: msg.success });
+      break;
+
+    case 'GET_OPENOPS_TOKENS_RESULT':
+      if (msg.success && msg.data) {
+        __tokenData = msg.data.colors;
+        __cssText   = msg.data.css;
+        document.getElementById('btn-css').disabled = false;
+      }
+      resolve(msg.requestId, msg.success
+        ? { success: true, data: msg.data }
+        : { success: false, error: msg.error });
+      break;
+
+    case 'GET_OPENOPS_TEXT_STYLES_RESULT':
+      if (msg.success && msg.data) {
+        __styleData = msg.data;
+        updateStyleCount(msg.data.length);
+        if (__activeTab === 'styles') renderStyles();
+      }
+      resolve(msg.requestId, msg.success
+        ? { success: true, data: msg.data }
+        : { success: false, error: msg.error });
+      break;
+
+    case 'GET_SELECTION_METADATA_RESULT':
+      resolve(msg.requestId, { success: msg.success, meta: msg.meta, error: msg.error });
+      break;
+
+    case 'EXPORT_NODE_PNG_RESULT':
+      resolve(msg.requestId, { success: msg.success, base64: msg.base64,
+        width: msg.width, height: msg.height, scale: msg.scale, name: msg.name, error: msg.error });
+      break;
+
+    case 'SELECTION_CHANGED':
+      handleSelectionChanged(msg.selection);
+      break;
+
+    case 'LIBRARY_UPDATE':
+      // Claude pushes updated library items here via EXECUTE_CODE → figma.ui.postMessage({type:'LIBRARY_UPDATE',items:[...]})
+      if (msg.items) {
+        __captureSession = msg.items;
+        if (__activeTab === 'library') renderLibrary();
+      }
+      break;
+  }
+};
+
+// ============================================================================
+// UI HELPERS
+// ============================================================================
+function setStatus(state, label) {
+  var dot  = document.getElementById('dot');
+  var stEl = document.getElementById('state');
+  dot.className = 'dot ' + state;
+  stEl.textContent = label;
+  stEl.className = 'state' + (state==='active' ? ' ok' : state==='error' ? ' err' : '');
+}
+
+function setFileName(name) {
+  var el = document.getElementById('file-name');
+  el.textContent = name || 'unknown file';
+  el.title = name || '';
+}
+
+function updateVarCount(data) {
+  var n = (data && (data.variables || data).length) || 0;
+  document.getElementById('var-count').textContent = n;
+}
+
+function updateStyleCount(n) {
+  document.getElementById('style-count').textContent = n;
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function showTab(name) {
+  __activeTab = name;
+  ['colors','styles','css','library'].forEach(function(t) {
+    var el = document.getElementById('tab-' + t);
+    if (el) el.className = 'tab' + (t===name ? ' active' : '');
+  });
+  if      (name==='colors')  renderTokens();
+  else if (name==='styles')  renderStyles();
+  else if (name==='library') renderLibrary();
+  else                       renderCss();
+}
+
+// ── Panel open/close ──────────────────────────────────────────────────────────
+function openPanel() {
+  if (__panelOpen) return;
+  __panelOpen = true;
+  document.getElementById('token-panel').classList.add('open');
+  parent.postMessage({ pluginMessage: { type: 'RESIZE_UI', width: 320, height: 500 } }, '*');
+}
+
+// ── Render: Colors ────────────────────────────────────────────────────────────
+function renderTokens() {
+  openPanel();
+  var el = document.getElementById('panel-body');
+  if (!__tokenData || !__tokenData.length) {
+    el.innerHTML = '<div class="empty-state"><strong>No color variables found</strong>Click Export Tokens to load from this file.</div>';
+    return;
+  }
+
+  // Group by collection
+  var byCollection = {};
+  __tokenData.forEach(function(t) {
+    var key = t.collection || 'Variables';
+    if (!byCollection[key]) byCollection[key] = [];
+    byCollection[key].push(t);
+  });
+
+  var html = '<div class="color-grid">';
+  Object.keys(byCollection).forEach(function(coll) {
+    html += '<div class="coll-label">' + esc(coll) + '</div>';
+    byCollection[coll].forEach(function(t) {
+      html += '<div class="token-row">'
+        + '<div class="token-swatch" style="background:' + t.hex + '"></div>'
+        + '<div class="token-info">'
+        +   '<div class="token-name">' + esc(t.name) + '</div>'
+        +   '<div class="token-var">'  + esc(t.cssVar) + '</div>'
+        + '</div>'
+        + '<div class="token-hex">' + t.hex + '</div>'
+        + '</div>';
+    });
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ── Render: Type styles ───────────────────────────────────────────────────────
+function renderStyles() {
+  openPanel();
+  var el = document.getElementById('panel-body');
+  if (!__styleData || !__styleData.length) {
+    el.innerHTML = '<div class="empty-state"><strong>No text styles found</strong>Click Export Tokens to load styles from this file.</div>';
+    return;
+  }
+  var html = '<div class="type-list">';
+  __styleData.forEach(function(s) {
+    var sz = s.fontSize ? Math.round(s.fontSize) : '?';
+    var wt = s.fontWeight || 400;
+    var fam = s.fontFamily || '?';
+    html += '<div class="style-row">'
+      + '<div class="style-preview" style="font-size:' + Math.min(sz, 18) + 'px; font-weight:' + wt + '">'
+      +   esc(s.name.charAt(0).toUpperCase()) + '</div>'
+      + '<div class="style-meta">'
+      +   '<div class="style-name">' + esc(s.name) + '</div>'
+      +   '<div class="style-detail"><span class="fam">' + esc(fam) + '</span> · ' + wt + '</div>'
+      + '</div>'
+      + '<div class="style-size-badge">' + sz + 'px</div>'
+      + '</div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ── Render: CSS ───────────────────────────────────────────────────────────────
+function renderCss() {
+  openPanel();
+  var el = document.getElementById('panel-body');
+  if (!__cssText) {
+    el.innerHTML = '<div class="empty-state"><strong>No CSS yet</strong>Click Export Tokens to generate the CSS variables block.</div>';
+    return;
+  }
+  var html = __cssText
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(--[\w-]+)/g,  '<span class="prop">$1</span>')
+    .replace(/(#[0-9a-fA-F]{3,8})/g, '<span class="val">$1</span>')
+    .replace(/([{}:;])/g, '<span class="punc">$1</span>');
+  el.innerHTML = '<div class="css-wrap"><div class="css-block">' + html + '</div></div>';
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function loadTokens() {
+  var btn = document.getElementById('btn-tokens');
+  var bar = document.getElementById('load-bar');
+  btn.disabled = true;
+  btn.textContent = 'Loading…';
+  bar.classList.add('active');
+
+  Promise.all([
+    window.getOpenOpsTokens(),
+    window.getOpenOpsTextStyles()
+  ]).then(function() {
+    bar.classList.remove('active');
+    btn.disabled = false;
+    btn.textContent = 'Refresh';
+    showTab('colors');
+  }).catch(function(e) {
+    bar.classList.remove('active');
+    btn.disabled = false;
+    btn.textContent = 'Retry';
+    document.getElementById('token-panel').classList.add('open');
+    __panelOpen = true;
+    parent.postMessage({ pluginMessage: { type: 'RESIZE_UI', width: 320, height: 500 } }, '*');
+    document.getElementById('panel-body').innerHTML =
+      '<div class="empty-state"><strong>Error</strong>' + esc(e.message||String(e)) + '</div>';
+  });
+}
+
+function copyCss() {
+  if (!__cssText) return;
+  navigator.clipboard.writeText(__cssText).then(function() { showToast('CSS copied!'); });
+}
+
+// ── Enforce tokens ────────────────────────────────────────────────────────────
+function enforceTokens(scope) {
+  var btnSel  = document.getElementById('btn-sel');
+  var btnPage = document.getElementById('btn-page');
+  var result  = document.getElementById('enforce-result');
+  var bar     = document.getElementById('load-bar');
+
+  btnSel.disabled  = true;
+  btnPage.disabled = true;
+  bar.classList.add('active');
+  result.classList.remove('show');
+
+  sendCmd('ENFORCE_TOKENS', { scope: scope }, 60000)
+    .then(function(r) {
+      bar.classList.remove('active');
+      btnSel.disabled  = false;
+      btnPage.disabled = false;
+
+      if (!r.success) {
+        result.innerHTML = '<div class="err-msg">Error: ' + esc(r.error || 'unknown') + '</div>';
+        result.classList.add('show');
+        return;
+      }
+
+      var s = r.stats;
+      var total = (s.fills || 0) + (s.strokes || 0) + (s.spacing || 0);
+      var html = '<div class="stat-row">';
+      if (s.fills)   html += stat(s.fills,   'fills');
+      if (s.strokes) html += stat(s.strokes, 'strokes');
+      if (s.spacing) html += stat(s.spacing, 'spacing');
+      if (s.skipped) html += stat(s.skipped, 'unmatched', true);
+      if (s.errors)  html += stat(s.errors,  'errors',    false, true);
+      html += '</div>';
+
+      if (total === 0 && !s.skipped) {
+        html = '<div style="color:var(--muted);font-size:11px">Nothing to replace — already token-bound.</div>';
+      }
+
+      // Show unmatched color swatches so user knows what's missing from token set
+      if (r.unmatched && r.unmatched.length) {
+        html += '<div style="margin-top:8px;font-size:10px;color:var(--muted);margin-bottom:4px">Not in token set:</div>';
+        html += '<div style="display:flex;flex-wrap:wrap;gap:4px">';
+        r.unmatched.forEach(function(u) {
+          html += '<div style="display:flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:2px 6px 2px 4px">'
+            + '<div style="width:12px;height:12px;border-radius:3px;background:' + esc(u.hex) + ';border:1px solid rgba(255,255,255,0.15);flex-shrink:0"></div>'
+            + '<span style="font-size:10px;color:var(--text);font-variant-numeric:tabular-nums">' + esc(u.hex) + '</span>'
+            + (u.count > 1 ? '<span style="font-size:9px;color:var(--muted)">×' + u.count + '</span>' : '')
+            + '</div>';
+        });
+        html += '</div>';
+      }
+
+      result.innerHTML = html;
+      result.classList.add('show');
+    })
+    .catch(function(e) {
+      bar.classList.remove('active');
+      btnSel.disabled  = false;
+      btnPage.disabled = false;
+      result.innerHTML = '<div class="err-msg">Error: ' + esc(e.message || String(e)) + '</div>';
+      result.classList.add('show');
+    });
+}
+
+function stat(n, label, warn, err) {
+  var cls = err ? 'stat err' : warn ? 'stat warn' : 'stat';
+  return '<div class="' + cls + '"><span class="stat-n">' + n + '</span>'
+       + '<span class="stat-label">' + label + '</span></div>';
+}
+
+// ── Selection change handler ──────────────────────────────────────────────────
+function handleSelectionChanged(sel) {
+  var el      = document.getElementById('capture-sel');
+  var nameEl  = document.getElementById('capture-sel-name');
+  var metaEl  = document.getElementById('capture-sel-meta');
+  var iconEl  = document.getElementById('capture-sel-icon');
+  var btn     = document.getElementById('btn-capture');
+  if (sel) {
+    el.classList.add('has-sel');
+    nameEl.textContent = sel.name || 'Unnamed';
+    metaEl.textContent = sel.type + ' · ' + Math.round(sel.width || 0) + '×' + Math.round(sel.height || 0);
+    iconEl.textContent = '▣';
+    btn.disabled = false;
+  } else {
+    el.classList.remove('has-sel');
+    nameEl.textContent = 'Nothing selected';
+    metaEl.textContent = 'Select a frame or component';
+    iconEl.textContent = '◻';
+    btn.disabled = true;
+  }
+}
+
+// ── Capture selection ─────────────────────────────────────────────────────────
+function captureSelection() {
+  var btn = document.getElementById('btn-capture');
+  var bar = document.getElementById('load-bar');
+  btn.disabled = true;
+  btn.textContent = 'Capturing…';
+  bar.classList.add('active');
+
+  Promise.all([
+    sendCmd('GET_SELECTION_METADATA', {}, 10000),
+    sendCmd('EXPORT_NODE_PNG', {}, 30000)
+  ]).then(function(results) {
+    bar.classList.remove('active');
+    btn.disabled = false;
+    btn.textContent = 'Capture Selection';
+
+    var meta = results[0];
+    var png  = results[1];
+    if (!meta.success || !png.success) {
+      showToast((meta.error || png.error || 'Capture failed'), true);
+      return;
+    }
+
+    var entry = {
+      id:          meta.meta.id,
+      name:        meta.meta.name,
+      type:        meta.meta.type,
+      width:       meta.meta.width,
+      height:      meta.meta.height,
+      meta:        meta.meta,
+      png:         png.base64,
+      capturedAt:  new Date().toISOString()
+    };
+
+    // Store for Claude to retrieve via GET_PENDING_CAPTURE
+    __captureData = entry;
+
+    // Accumulate in session list (update existing by id or push)
+    var idx = __captureSession.findIndex(function(i){ return i.id === entry.id; });
+    if (idx >= 0) __captureSession[idx] = entry;
+    else          __captureSession.push(entry);
+
+    // Broadcast CAPTURE_READY over WebSocket so Claude's MCP picks it up
+    if (window.__wsBroadcast) {
+      window.__wsBroadcast({ type: 'CAPTURE_READY', capture: entry });
+    }
+
+    showTab('library');
+    showToast('Captured — ask Claude to add to library');
+  }).catch(function(e) {
+    bar.classList.remove('active');
+    btn.disabled = false;
+    btn.textContent = 'Capture Selection';
+    showToast(e.message || 'Capture failed', true);
+  });
+}
+
+// ── Render: Library ───────────────────────────────────────────────────────────
+function renderLibrary() {
+  openPanel();
+  var el = document.getElementById('panel-body');
+  if (!__captureSession.length) {
+    el.innerHTML = '<div class="empty-state"><strong>Library empty</strong>Select a frame and click Capture to add it. Then ask Claude to add it to the library.</div>';
+    return;
+  }
+  var html = '<div class="type-list">';
+  __captureSession.forEach(function(item) {
+    var d    = new Date(item.capturedAt);
+    var time = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+    var w    = Math.round(item.width || 0);
+    var h    = Math.round(item.height || 0);
+    html += '<div class="style-row">'
+      + '<div class="lib-thumb">'
+      +   (item.png ? '<img src="data:image/png;base64,' + item.png + '" alt="">' : '◻')
+      + '</div>'
+      + '<div class="style-meta">'
+      +   '<div class="style-name">' + esc(item.name) + '</div>'
+      +   '<div class="style-detail"><span class="fam">' + esc(item.type) + '</span> · ' + w + '×' + h + '</div>'
+      + '</div>'
+      + '<div class="style-size-badge" style="font-size:10px;color:var(--muted)">' + time + '</div>'
+      + '</div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  if (isErr) { t.style.background = 'var(--red)'; t.style.color = '#fff'; }
+  else       { t.style.background = ''; t.style.color = ''; }
+  t.className = 'toast show';
+  setTimeout(function(){ t.className = 'toast'; }, 2500);
+}
+
+// Also wire ENFORCE_TOKENS_RESULT into the message handler
+var __origOnMessage = window.onmessage;
+window.onmessage = function(ev) {
+  var msg = ev.data && ev.data.pluginMessage;
+  if (msg && msg.type === 'ENFORCE_TOKENS_RESULT') {
+    var req = __pendingRequests.get(msg.requestId);
+    if (req) {
+      clearTimeout(req.timer);
+      __pendingRequests.delete(msg.requestId);
+      req.resolve({ success: msg.success, stats: msg.stats, error: msg.error });
+    }
+    return;
+  }
+  __origOnMessage(ev);
+};
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Auto-fetch file info on load
+sendCmd('GET_FILE_INFO', {}).then(function(r){
+  if (r && r.fileInfo) setFileName(r.fileInfo.name);
+}).catch(function(){});
+</script>
+</body>
+</html>

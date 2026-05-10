@@ -1,0 +1,51 @@
+{
+  "name": "openops-design",
+  "version": "5.0.0",
+  "description": "OpenOps brand and design system plugin for decks, collateral, web UI components, and reusable PPTX/PDF export workflows.",
+  "author": {
+    "name": "David Budzik",
+    "email": "david@polarhedgehog.com",
+    "url": "https://polarhedgehog.com"
+  },
+  "homepage": "https://openops.com",
+  "repository": "https://github.com/polarhedgehog/openops-design-plugin",
+  "license": "MIT",
+  "keywords": [
+    "openops",
+    "design-system",
+    "brand",
+    "slides",
+    "pptx",
+    "collateral",
+    "figma",
+    "web-ui"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "commands": {
+    "deck:export": "node scripts/openops-deck-export.mjs"
+  },
+  "interface": {
+    "displayName": "OpenOps Design",
+    "shortDescription": "Create on-brand OpenOps collateral, decks, and export packages.",
+    "longDescription": "OpenOps Design packages the OpenOps brand baseline, layout system, reusable assets, examples, and deck export scripts into one Codex plugin. Use it for sales decks, customer collateral, social assets, case-study covers, web UI components, and PPTX/PDF distribution workflows.",
+    "developerName": "David Budzik",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Interactive"
+    ],
+    "websiteURL": "https://openops.com/",
+    "privacyPolicyURL": "https://openops.com/privacy",
+    "termsOfServiceURL": "https://openops.com/terms",
+    "defaultPrompt": [
+      "Create an OpenOps sales deck from this outline.",
+      "Adapt this collateral to OpenOps style.",
+      "Export this OpenOps deck as PPTX and PDF."
+    ],
+    "brandColor": "#aaff00",
+    "composerIcon": "./assets/openops-icon.svg",
+    "logo": "./assets/openops-logo.svg"
+  }
+}

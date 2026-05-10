@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# ooconvert — OpenOps deck converter
+# Thin wrapper around converter.py that resolves the plugin root automatically.
+#
+# Usage:
+#   ooconvert deck.json output.pptx
+#
+# ${CLAUDE_PLUGIN_ROOT} is set by Claude Code when the plugin is active.
+# Falls back to the script's own directory for standalone use.
+
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
+exec python3 "${PLUGIN_ROOT}/converter.py" "$@"

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OpenOps · Navbar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --oo-brand-green: #aaff00;
+  --oo-bg-primary: #0f0f14;
+  --oo-border-primary: #252529;
+  --oo-text-primary: #ffffff;
+  --oo-text-secondary: #a8a8aa;
+  --oo-text-on-accent: #0f0f14;
+  --oo-radius-md: 8px;
+  --oo-font-body: "Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--oo-bg-primary); }
+img.logo { display: block; height: 28px; width: auto; flex-shrink: 0; }
+a { color: inherit; text-decoration: none; transition: color .2s; }
+a:hover { color: var(--oo-text-primary); }
+</style>
+</head>
+<body>
+<nav style="
+  width: 1440px;
+  height: 74px;
+  background: var(--oo-bg-primary);
+  border-bottom: 1px solid var(--oo-border-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 64px;
+  font-family: var(--oo-font-body);
+">
+  <img class="logo" src="../../assets/logos/openOps_logo_inline_white.svg" alt="OpenOps">
+
+  <div style="display:flex; gap:32px; font: 500 14px/1 var(--oo-font-body); color:var(--oo-text-secondary);">
+    <a href="#">Product</a>
+    <a href="#">Solutions</a>
+    <a href="#">Case studies</a>
+    <a href="#">Pricing</a>
+  </div>
+
+  <button style="
+    background: var(--oo-brand-green);
+    color: var(--oo-text-on-accent);
+    border: none;
+    border-radius: var(--oo-radius-md);
+    padding: 10px 16px;
+    font: 500 14px/1 var(--oo-font-body);
+    cursor: pointer;
+    transition: opacity .2s;
+  ">Get Started</button>
+</nav>
+</body>
+</html>

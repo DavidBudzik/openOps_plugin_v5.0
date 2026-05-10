@@ -1,0 +1,2137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout System Playbook — Agent Reference for the Fibonacci Layout System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:    #ffffff;
+    --tint:     #fafafa;
+    --hair:     #e6e6e6;
+    --rule:     #d4d4d4;
+    --quiet:    #999999;
+    --mute:     #666666;
+    --body:     #2a2a2a;
+    --ink:      #111111;
+    --black:    #000000;
+
+    /* Slot palette — pure grayscale, hierarchy by shade */
+    --slot-hero:     #1a1a1a;    /* darkest — dominant content block */
+    --slot-headline: #4a4a4a;    /* medium-dark — emphasis */
+    --slot-caption:  #cdcdcd;    /* medium-light — secondary content */
+    --slot-detail:   #e8e8e8;    /* lighter — tertiary content */
+    --slot-breath:   #ffffff;    /* empty — pure canvas */
+    --slot-mark:     #000000;    /* black — wordmark / accent */
+    --slot-rail:     #1a1a1a;    /* dark — accent column */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 400;
+    color: var(--body);
+    background: var(--paper);
+    line-height: 1.6;
+    font-size: 14.5px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  code, .mono {
+    font-size: 12.5px;
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* ──────── PAGE FRAME ──────── */
+  .page { max-width: 1080px; margin: 0 auto; padding: 4rem 2rem 8rem; }
+  .narrow { max-width: 720px; }
+
+  /* ──────── TYPOGRAPHY ──────── */
+  h1 {
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 0 0 1rem;
+  }
+  h2.section-h {
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0 0 0.5rem;
+  }
+  h3.subsection-h {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin: 1.5rem 0 0.5rem;
+  }
+  h4 {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin: 1rem 0 0.3rem;
+  }
+  p { margin: 0 0 0.85rem; }
+  .lede { font-size: 16px; line-height: 1.55; color: var(--body); max-width: 65ch; }
+  .kicker {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 0 0 0.75rem;
+  }
+  ul, ol { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }
+  ul li, ol li { margin: 0.2rem 0; line-height: 1.55; }
+
+  /* ──────── DIVIDERS ──────── */
+  hr.thin    { border: 0; height: 1px; background: var(--hair); margin: 3rem 0; }
+  hr.section { border: 0; height: 1px; background: var(--ink); margin: 4rem 0; width: 64px; }
+
+  /* ──────── HEADER ──────── */
+  header.cover {
+    border-bottom: 1px solid var(--hair);
+    padding-bottom: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+  header.cover .lede { font-size: 17px; max-width: 60ch; }
+  header.cover .pill {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 3px 8px;
+    margin-right: 8px;
+  }
+  header.cover .pills { margin-top: 1rem; }
+
+  /* ──────── TOC ──────── */
+  nav.toc {
+    background: var(--tint);
+    border: 1px solid var(--hair);
+    padding: 1.25rem 1.5rem;
+    margin: 0 0 4rem;
+  }
+  nav.toc h4 {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+  nav.toc ol {
+    columns: 2;
+    column-gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: toc;
+  }
+  nav.toc ol li {
+    counter-increment: toc;
+    font-size: 13px;
+    margin: 0.25rem 0;
+    break-inside: avoid;
+  }
+  nav.toc ol li::before {
+    content: counter(toc, decimal-leading-zero) "  ";
+    color: var(--quiet);
+    font-size: 11px;
+  }
+  nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--rule); }
+  nav.toc a:hover { border-bottom-color: var(--ink); }
+
+  /* ──────── SECTION ──────── */
+  section.s {
+    padding: 3rem 0 0;
+    border-top: 1px solid var(--hair);
+    margin-top: 3rem;
+  }
+  section.s:first-of-type { margin-top: 0; }
+
+  /* ──────── FORMULA / CODE BLOCKS ──────── */
+  pre.formula, pre.code {
+    background: var(--tint);
+    border: 1px solid var(--hair);
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  pre.code.json {
+    background: #ffffff;
+    border-left: 3px solid var(--ink);
+  }
+  code.inline {
+    font-size: 12.5px;
+    background: var(--tint);
+    border: 1px solid var(--hair);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  /* ──────── TABLES ──────── */
+  table.specs {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 13px;
+  }
+  table.specs th, table.specs td {
+    text-align: left;
+    padding: 0.6rem 0.9rem 0.6rem 0;
+    border-bottom: 1px solid var(--hair);
+    vertical-align: top;
+  }
+  table.specs th {
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+    border-bottom: 1px solid var(--ink);
+  }
+  table.specs td.role { font-weight: 600; color: var(--ink); }
+  table.specs td.notes { color: var(--mute); }
+
+  /* ──────── PATTERN CARD GRID ──────── */
+  .pattern-family {
+    margin: 2.5rem 0 0;
+  }
+  .family-h {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 2rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .pattern-grid.full { grid-template-columns: 1fr; }
+
+  article.pattern {
+    border: 1px solid var(--hair);
+    background: var(--paper);
+    padding: 1.25rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  article.pattern .name-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.5rem;
+  }
+  article.pattern .name-row .name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  article.pattern .name-row .label {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  article.pattern .topology {
+    background: var(--tint);
+    border: 1px solid var(--hair);
+    padding: 0.5rem;
+  }
+  article.pattern .topology svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  article.pattern .meta-row {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 11.5px;
+    color: var(--mute);
+  }
+  article.pattern .meta-row strong { color: var(--ink); font-weight: 500; }
+  article.pattern table.specs { margin: 0; font-size: 12px; }
+  article.pattern table.specs td { padding: 0.4rem 0.6rem 0.4rem 0; }
+  article.pattern .when {
+    font-size: 12.5px;
+    color: var(--body);
+    line-height: 1.55;
+    border-left: 2px solid var(--ink);
+    padding: 0.1rem 0 0.1rem 0.85rem;
+    margin: 0.5rem 0;
+  }
+  article.pattern .when strong { font-weight: 600; color: var(--ink); }
+  article.pattern pre.code {
+    margin: 0;
+    font-size: 11.5px;
+    background: var(--paper);
+    border-left: 3px solid var(--ink);
+  }
+  article.pattern .siblings {
+    font-size: 11px;
+    color: var(--mute);
+  }
+  article.pattern .siblings strong { color: var(--ink); font-weight: 500; }
+
+  /* ──────── VARIATION TIER CARDS ──────── */
+  .tier {
+    border: 1px solid var(--hair);
+    padding: 1.25rem 1.5rem 1.5rem;
+    margin: 1.25rem 0;
+  }
+  .tier .tier-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .tier .tier-num {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .tier .tier-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .tier .tier-rule {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* ──────── DECISION TREE ──────── */
+  .decision {
+    background: var(--tint);
+    border: 1px solid var(--hair);
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .decision .branch { padding-left: 1.5rem; }
+
+  /* ──────── CHECKLIST ──────── */
+  ol.check {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    border-top: 1px solid var(--hair);
+    counter-reset: chk;
+  }
+  ol.check li {
+    counter-increment: chk;
+    border-bottom: 1px solid var(--hair);
+    padding: 0.85rem 0 0.85rem 2.5rem;
+    position: relative;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  ol.check li::before {
+    content: counter(chk, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.95rem;
+    font-size: 11px;
+    color: var(--mute);
+    letter-spacing: 0.05em;
+  }
+  ol.check li strong { font-weight: 600; color: var(--ink); }
+
+  /* ──────── DO/DONT ──────── */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .rules-card {
+    border: 1px solid var(--hair);
+    padding: 1rem 1.25rem;
+  }
+  .rules-card.do   { border-top: 2px solid var(--ink); }
+  .rules-card.dont { border-top: 2px solid var(--rule); background: var(--tint); }
+  .rules-card h4 {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 0.6rem;
+    font-weight: 600;
+  }
+  .rules-card.dont h4 { color: var(--mute); }
+  .rules-card ul { margin: 0; padding-left: 1.1rem; }
+  .rules-card li { font-size: 13px; line-height: 1.5; margin: 0.25rem 0; }
+
+  /* ──────── WORKED EXAMPLE ──────── */
+  .worked {
+    border: 1px solid var(--ink);
+    padding: 1.5rem 1.75rem;
+    margin: 1.5rem 0;
+  }
+  .worked h4 {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 0 0 0.75rem;
+  }
+  .worked .step {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .worked .step:last-child { border-bottom: 0; }
+  .worked .step .n {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .worked .step p { margin: 0; font-size: 13.5px; line-height: 1.6; }
+
+  /* ──────── GLOSSARY ──────── */
+  dl.glossary { margin: 1rem 0; }
+  dl.glossary dt {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0.85rem 0 0.15rem;
+  }
+  dl.glossary dd { margin: 0 0 0 0; font-size: 13.5px; line-height: 1.55; color: var(--body); }
+
+  @media (max-width: 720px) {
+    .pattern-grid, .rules-grid { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     SHARED SVG SYMBOLS — defined once, referenced via <use href="...">
+═════════════════════════════════════════════════════════════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Logo placeholder. Real proportions (40 × 4.5 viewport units = 4u × 0.45u).
+         Two-layer fill so it reads as a placeholder on both light and dark blocks:
+         a faint white wash + a dashed white outline + monospace "LOGO" label. -->
+    <symbol id="logo-placeholder" viewBox="0 0 40 4.5" preserveAspectRatio="xMinYMid meet">
+      <rect width="40" height="4.5" fill="#ffffff" opacity="0.18" rx="0.4"/>
+      <rect width="40" height="4.5" fill="none" stroke="#ffffff" stroke-width="0.35" stroke-dasharray="1.4,0.7" opacity="0.55" rx="0.4"/>
+    </symbol>
+
+    <!-- Dark-on-light variant for cases where the underlying block is white/light
+         (e.g. PATTERN-ZOOM BREATH canvas). Same shape, dark ink. -->
+    <symbol id="logo-placeholder-dark" viewBox="0 0 40 4.5" preserveAspectRatio="xMinYMid meet">
+      <rect width="40" height="4.5" fill="#000000" opacity="0.10" rx="0.4"/>
+      <rect width="40" height="4.5" fill="none" stroke="#000000" stroke-width="0.35" stroke-dasharray="1.4,0.7" opacity="0.55" rx="0.4"/>
+    </symbol>
+
+    <!-- Safe-zone marker (5u × 2u = 50 × 20 viewport units) — dashed wireframe rectangle.
+         Shows the corner zone underlying-block content must keep clear. -->
+    <symbol id="safe-zone" viewBox="0 0 50 20" preserveAspectRatio="xMinYMin meet">
+      <rect width="50" height="20" fill="none" stroke="#ffffff" stroke-width="0.4" stroke-dasharray="0.8,0.8" opacity="0.4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+<!-- ════════════════════════════════════════════════════════════════
+     COVER
+═════════════════════════════════════════════════════════════════ -->
+<header class="cover">
+  <p class="kicker">Layout System Playbook · v1.0 · System-agnostic</p>
+  <h1>The Fibonacci Layout System.<br><span style="color: var(--mute); font-weight: 400;">An agent-first reference.</span></h1>
+  <p class="lede">Black-and-white, brand-agnostic. This document teaches an agent how to (1) pick a named pattern from the library, (2) compose a deliverable inside it, and (3) extend the library when no existing pattern fits. Every value is explicit. Every pattern carries a machine-readable spec block. Apply your brand tokens — colors, type, atmosphere — on top.</p>
+  <div class="pills">
+    <span class="pill">23 patterns</span>
+    <span class="pill">7 canvas sizes</span>
+    <span class="pill">3 variation tiers</span>
+    <span class="pill">10-rule validation</span>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════════
+     TOC
+═════════════════════════════════════════════════════════════════ -->
+<nav class="toc">
+  <h4>Contents</h4>
+  <ol style="counter-reset: toc -1;">
+    <li><a href="#primer">Visual primer (start here)</a></li>
+    <li><a href="#principle">Principle</a></li>
+    <li><a href="#formula">Base-unit formula</a></li>
+    <li><a href="#canvases">Canvas table</a></li>
+    <li><a href="#procedure">Generation procedure</a></li>
+    <li><a href="#slots">Slot vocabulary + logo rule</a></li>
+    <li><a href="#patterns">Pattern catalog (23)</a></li>
+    <li><a href="#variation">Variation tiers</a></li>
+    <li><a href="#validation">Validation checklist</a></li>
+    <li><a href="#anti-patterns">Anti-patterns</a></li>
+    <li><a href="#worked">Worked examples</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ol>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §0 VISUAL PRIMER — how the system calculates proportions
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="primer" style="border-top: 0; padding-top: 0;">
+  <p class="kicker">§0 · Visual primer</p>
+  <h2 class="section-h">How the math becomes a layout.</h2>
+  <p class="lede">Four diagrams showing how a canvas dimension turns into a base unit, how Fibonacci sizes stack, how a pattern is constructed block-by-block, and where the logo sits. Dashed lines mark grid increments. Filled blocks mark composition. Read these once before reading the catalog.</p>
+
+  <!-- ════════════════════════════════════════════════
+       Diagram 1 — Base unit derivation
+  ═════════════════════════════════════════════════ -->
+  <h3 class="subsection-h" style="margin-top: 2.5rem;">Diagram 1 — From canvas to base unit</h3>
+  <p>Take the canvas&rsquo;s short side, divide by 13 (or 8 for ultra-wide banners), then snap-down to a multiple of 4. That gives you <code class="inline">1u</code>. The grid is then <code class="inline">grid_cols × grid_rows</code> cells of <code class="inline">1u × 1u</code> each.</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0; align-items: start;">
+    <div>
+      <div style="background: var(--tint); border: 1px solid var(--hair); padding: 1rem;">
+        <svg viewBox="-12 -12 174 174" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+          <!-- canvas outline -->
+          <rect x="0" y="0" width="130" height="130" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <!-- 13x13 dashed grid -->
+          <g stroke="#666666" stroke-width="0.18" stroke-dasharray="0.8,0.8" opacity="0.55">
+            <line x1="10"  y1="0" x2="10"  y2="130"/><line x1="20"  y1="0" x2="20"  y2="130"/>
+            <line x1="30"  y1="0" x2="30"  y2="130"/><line x1="40"  y1="0" x2="40"  y2="130"/>
+            <line x1="50"  y1="0" x2="50"  y2="130"/><line x1="60"  y1="0" x2="60"  y2="130"/>
+            <line x1="70"  y1="0" x2="70"  y2="130"/><line x1="80"  y1="0" x2="80"  y2="130"/>
+            <line x1="90"  y1="0" x2="90"  y2="130"/><line x1="100" y1="0" x2="100" y2="130"/>
+            <line x1="110" y1="0" x2="110" y2="130"/><line x1="120" y1="0" x2="120" y2="130"/>
+            <line x1="0" y1="10"  x2="130" y2="10"/><line x1="0" y1="20"  x2="130" y2="20"/>
+            <line x1="0" y1="30"  x2="130" y2="30"/><line x1="0" y1="40"  x2="130" y2="40"/>
+            <line x1="0" y1="50"  x2="130" y2="50"/><line x1="0" y1="60"  x2="130" y2="60"/>
+            <line x1="0" y1="70"  x2="130" y2="70"/><line x1="0" y1="80"  x2="130" y2="80"/>
+            <line x1="0" y1="90"  x2="130" y2="90"/><line x1="0" y1="100" x2="130" y2="100"/>
+            <line x1="0" y1="110" x2="130" y2="110"/><line x1="0" y1="120" x2="130" y2="120"/>
+          </g>
+          <!-- 1u cell highlighted -->
+          <rect x="0" y="0" width="10" height="10" fill="#1a1a1a" opacity="0.85"/>
+          <!-- short-side annotation -->
+          <line x1="-4" y1="0" x2="-4" y2="130" stroke="#1a1a1a" stroke-width="0.4"/>
+          <line x1="-6" y1="0" x2="-2" y2="0" stroke="#1a1a1a" stroke-width="0.4"/>
+          <line x1="-6" y1="130" x2="-2" y2="130" stroke="#1a1a1a" stroke-width="0.4"/>
+          <!-- 13 cells annotation -->
+          <!-- diagonal arrow showing 1u -->
+          <line x1="14" y1="14" x2="44" y2="44" stroke="#1a1a1a" stroke-width="0.4" marker-end="url(#arrow1)"/>
+          <defs>
+            <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a1a1a"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <div>
+<pre class="formula" style="margin-top: 0;">canvas      = 1080 × 1080
+short_side  = min(1080, 1080) = 1080
+ratio       = 1080 / 1080 = 1.0
+ratio &gt; 3   = false
+div         = 13                    # standard branch
+1u_raw      = 1080 / 13 = 83.08
+1u          = floor(83.08 / 4) × 4
+            = floor(20.77) × 4
+            = 20 × 4
+            = 80                    # snap-to-4, rounded DOWN
+margin      = 1080 - (80 × 13)
+            = 1080 - 1040
+            = 40 px                 # split as 20+20 gutters
+
+grid        = 13 cols × 13 rows
+            (each cell = 1u × 1u)</pre>
+      <p style="font-size: 13px; color: var(--mute); margin: 0.75rem 0 0;">The grid stays inside the canvas. 40 px of slack live as 20 px symmetric gutters on every side. <code class="inline">floor</code> (not <code class="inline">round</code>) guarantees this.</p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       Diagram 2 — Fibonacci stack
+  ═════════════════════════════════════════════════ -->
+  <h3 class="subsection-h" style="margin-top: 3rem;">Diagram 2 — The seven legal block sizes</h3>
+  <p>Every block&rsquo;s width and height must be one of <code class="inline">{1, 2, 3, 5, 8, 13, 21}</code> times <code class="inline">1u</code>. Forbidden: <code class="inline">4, 6, 7, 9, 10, 11, 12</code>.</p>
+
+  <div style="background: var(--tint); border: 1px solid var(--hair); padding: 1.5rem 2rem; margin: 1rem 0;">
+    <svg viewBox="0 0 540 230" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+      <!-- baseline -->
+      <line x1="0" y1="220" x2="540" y2="220" stroke="#1a1a1a" stroke-width="0.6"/>
+      <!-- 1u block -->
+      <rect x="20"  y="210" width="10" height="10" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="0.4"/>
+      <!-- 2u block -->
+      <rect x="50"  y="200" width="20" height="20" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="0.4"/>
+      <!-- 3u block -->
+      <rect x="90"  y="190" width="30" height="30" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.4"/>
+      <!-- 5u block -->
+      <rect x="140" y="170" width="50" height="50" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.4"/>
+      <!-- 8u block -->
+      <rect x="210" y="140" width="80" height="80" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="0.4"/>
+      <!-- 13u block -->
+      <rect x="310" y="90"  width="130" height="130" fill="#4a4a4a"/>
+      <!-- 21u block -->
+      <rect x="450" y="10"  width="80" height="210" fill="#1a1a1a"/>
+      <!-- Legend -->
+    </svg>
+  </div>
+  <p style="font-size: 13px; color: var(--mute); margin-top: 0.5rem;">Adjacent Fibonacci blocks pair into golden-ratio neighbours automatically. <code class="inline">8</code> next to <code class="inline">5</code>. <code class="inline">13</code> next to <code class="inline">8</code>. <code class="inline">5</code> next to <code class="inline">3</code>. The proportional logic is decided by the sequence — not by the eye.</p>
+
+  <!-- ════════════════════════════════════════════════
+       Diagram 3 — Pattern construction
+  ═════════════════════════════════════════════════ -->
+  <h3 class="subsection-h" style="margin-top: 3rem;">Diagram 3 — How a pattern is constructed</h3>
+  <p>Three steps to build <code class="inline">PATTERN-SQ-A &ldquo;L-Frame&rdquo;</code> on a 13 × 13 grid: (a) start with the empty grid, (b) drop in four Fibonacci blocks that tile completely, (c) overlay the logo at the top-left rule.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 1.5rem 0;">
+
+    <!-- Step (a) — empty grid -->
+    <div>
+      <div style="background: var(--tint); border: 1px solid var(--hair); padding: 0.75rem;">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+          <rect x="0" y="0" width="130" height="130" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.4"/>
+          <g stroke="#666666" stroke-width="0.18" stroke-dasharray="0.8,0.8" opacity="0.6">
+            <line x1="10"  y1="0" x2="10"  y2="130"/><line x1="20"  y1="0" x2="20"  y2="130"/>
+            <line x1="30"  y1="0" x2="30"  y2="130"/><line x1="40"  y1="0" x2="40"  y2="130"/>
+            <line x1="50"  y1="0" x2="50"  y2="130"/><line x1="60"  y1="0" x2="60"  y2="130"/>
+            <line x1="70"  y1="0" x2="70"  y2="130"/><line x1="80"  y1="0" x2="80"  y2="130"/>
+            <line x1="90"  y1="0" x2="90"  y2="130"/><line x1="100" y1="0" x2="100" y2="130"/>
+            <line x1="110" y1="0" x2="110" y2="130"/><line x1="120" y1="0" x2="120" y2="130"/>
+            <line x1="0" y1="10"  x2="130" y2="10"/><line x1="0" y1="20"  x2="130" y2="20"/>
+            <line x1="0" y1="30"  x2="130" y2="30"/><line x1="0" y1="40"  x2="130" y2="40"/>
+            <line x1="0" y1="50"  x2="130" y2="50"/><line x1="0" y1="60"  x2="130" y2="60"/>
+            <line x1="0" y1="70"  x2="130" y2="70"/><line x1="0" y1="80"  x2="130" y2="80"/>
+            <line x1="0" y1="90"  x2="130" y2="90"/><line x1="0" y1="100" x2="130" y2="100"/>
+            <line x1="0" y1="110" x2="130" y2="110"/><line x1="0" y1="120" x2="130" y2="120"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Step (b) — blocks placed -->
+    <div>
+      <div style="background: var(--tint); border: 1px solid var(--hair); padding: 0.75rem;">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+          <!-- dashed grid behind -->
+          <g stroke="#666666" stroke-width="0.15" stroke-dasharray="0.8,0.8" opacity="0.35">
+            <line x1="10"  y1="0" x2="10"  y2="130"/><line x1="20"  y1="0" x2="20"  y2="130"/>
+            <line x1="30"  y1="0" x2="30"  y2="130"/><line x1="40"  y1="0" x2="40"  y2="130"/>
+            <line x1="50"  y1="0" x2="50"  y2="130"/><line x1="60"  y1="0" x2="60"  y2="130"/>
+            <line x1="70"  y1="0" x2="70"  y2="130"/><line x1="80"  y1="0" x2="80"  y2="130"/>
+            <line x1="90"  y1="0" x2="90"  y2="130"/><line x1="100" y1="0" x2="100" y2="130"/>
+            <line x1="110" y1="0" x2="110" y2="130"/><line x1="120" y1="0" x2="120" y2="130"/>
+            <line x1="0" y1="10"  x2="130" y2="10"/><line x1="0" y1="20"  x2="130" y2="20"/>
+            <line x1="0" y1="30"  x2="130" y2="30"/><line x1="0" y1="40"  x2="130" y2="40"/>
+            <line x1="0" y1="50"  x2="130" y2="50"/><line x1="0" y1="60"  x2="130" y2="60"/>
+            <line x1="0" y1="70"  x2="130" y2="70"/><line x1="0" y1="80"  x2="130" y2="80"/>
+            <line x1="0" y1="90"  x2="130" y2="90"/><line x1="0" y1="100" x2="130" y2="100"/>
+            <line x1="0" y1="110" x2="130" y2="110"/><line x1="0" y1="120" x2="130" y2="120"/>
+          </g>
+          <!-- 4 Fibonacci blocks -->
+          <rect x="0"  y="0"  width="80" height="80" fill="#1a1a1a"/>
+          <rect x="80" y="0"  width="50" height="80" fill="#4a4a4a"/>
+          <rect x="0"  y="80" width="80" height="50" fill="#cdcdcd"/>
+          <rect x="80" y="80" width="50" height="50" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.4"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Step (c) — logo overlay -->
+    <div>
+      <div style="background: var(--tint); border: 1px solid var(--hair); padding: 0.75rem;">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+          <!-- dashed grid -->
+          <g stroke="#666666" stroke-width="0.15" stroke-dasharray="0.8,0.8" opacity="0.35">
+            <line x1="10"  y1="0" x2="10"  y2="130"/><line x1="20"  y1="0" x2="20"  y2="130"/>
+            <line x1="30"  y1="0" x2="30"  y2="130"/><line x1="40"  y1="0" x2="40"  y2="130"/>
+            <line x1="50"  y1="0" x2="50"  y2="130"/><line x1="60"  y1="0" x2="60"  y2="130"/>
+            <line x1="70"  y1="0" x2="70"  y2="130"/><line x1="80"  y1="0" x2="80"  y2="130"/>
+            <line x1="90"  y1="0" x2="90"  y2="130"/><line x1="100" y1="0" x2="100" y2="130"/>
+            <line x1="110" y1="0" x2="110" y2="130"/><line x1="120" y1="0" x2="120" y2="130"/>
+            <line x1="0" y1="10"  x2="130" y2="10"/><line x1="0" y1="20"  x2="130" y2="20"/>
+            <line x1="0" y1="30"  x2="130" y2="30"/><line x1="0" y1="40"  x2="130" y2="40"/>
+            <line x1="0" y1="50"  x2="130" y2="50"/><line x1="0" y1="60"  x2="130" y2="60"/>
+            <line x1="0" y1="70"  x2="130" y2="70"/><line x1="0" y1="80"  x2="130" y2="80"/>
+            <line x1="0" y1="90"  x2="130" y2="90"/><line x1="0" y1="100" x2="130" y2="100"/>
+            <line x1="0" y1="110" x2="130" y2="110"/><line x1="0" y1="120" x2="130" y2="120"/>
+          </g>
+          <!-- blocks -->
+          <rect x="0"  y="0"  width="80" height="80" fill="#1a1a1a"/>
+          <rect x="80" y="0"  width="50" height="80" fill="#4a4a4a"/>
+          <rect x="0"  y="80" width="80" height="50" fill="#cdcdcd"/>
+          <rect x="80" y="80" width="50" height="50" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.4"/>
+          <!-- safe zone — 5u × 2u dashed wireframe -->
+          <rect x="0" y="0" width="50" height="20" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="1.4,0.7" opacity="0.7"/>
+          <!-- Logo overlay at (10, 10) -->
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+          <!-- offset markers -->
+          <line x1="0" y1="6" x2="10" y2="6" stroke="#ffffff" stroke-width="0.6"/>
+          <line x1="6" y1="0" x2="6" y2="10" stroke="#ffffff" stroke-width="0.6"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <p style="font-size: 13px; color: var(--mute); margin-top: 0.75rem;">Step (b) is where the proportional decisions live. Once those four blocks are placed — 8+5=13 across, 8+5=13 down, 8+5=13 in both columns — the composition reads as composed before any content is dropped in. Step (c) is mechanical: the logo position is the same on every pattern (§5).</p>
+
+  <!-- ════════════════════════════════════════════════
+       Diagram 4 — Logo placement, geometry only
+  ═════════════════════════════════════════════════ -->
+  <h3 class="subsection-h" style="margin-top: 3rem;">Diagram 4 — The logo placement rule, drawn out</h3>
+  <p>Position is <code class="inline">(1u, 1u)</code> from canvas top-left. Height is <code class="inline">floor((0.45 × 1u) / 4) × 4</code>. Underlying-block content respects the dashed safe zone of <code class="inline">5u × 2u</code>.</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0; align-items: start;">
+    <div>
+      <div style="background: var(--tint); border: 1px solid var(--hair); padding: 0.75rem;">
+        <svg viewBox="-10 -10 150 150" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+          <!-- canvas -->
+          <rect x="0" y="0" width="130" height="130" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.4"/>
+          <!-- example HERO underlying block (full canvas in this demo) -->
+          <rect x="0" y="0" width="130" height="130" fill="#1a1a1a"/>
+          <!-- safe zone overlay -->
+          <rect x="0" y="0" width="50" height="20" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="1.4,0.7" opacity="0.85"/>
+          <!-- logo placeholder -->
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+          <!-- distance markers from canvas top -->
+          <line x1="6" y1="0" x2="6" y2="10" stroke="#ffffff" stroke-width="0.5"/>
+          <line x1="4" y1="0" x2="8" y2="0" stroke="#ffffff" stroke-width="0.5"/>
+          <line x1="4" y1="10" x2="8" y2="10" stroke="#ffffff" stroke-width="0.5"/>
+          <!-- distance markers from canvas left -->
+          <line x1="0" y1="6" x2="10" y2="6" stroke="#ffffff" stroke-width="0.5"/>
+          <line x1="0" y1="4" x2="0" y2="8" stroke="#ffffff" stroke-width="0.5"/>
+          <line x1="10" y1="4" x2="10" y2="8" stroke="#ffffff" stroke-width="0.5"/>
+          <!-- safe zone label -->
+          <!-- "no critical content here" indicator -->
+        </svg>
+      </div>
+    </div>
+    <div>
+<pre class="formula" style="margin-top: 0;">logo.anchor   = top-left
+logo.x        = 1u                  # 80 px (square)
+logo.y        = 1u                  # 80 px (square)
+logo.height   = floor((0.45 × 1u) / 4) × 4
+              = floor(36 / 4) × 4
+              = 36 px               # snap-to-4
+logo.width    = auto                # ~9 × height (inline aspect)
+              ≈ 320 px              # for square at 1u = 80
+
+safe_zone     = 5u × 2u             # 400 × 160 px (square)
+                rectangle anchored at (0, 0)
+
+# Underlying-block content rules:
+# - no faces, focal points, or text inside safe zone
+# - if HERO: photo cropped so subject is outside safe zone
+# - if HEADLINE: text-top &gt;= 2u (160 px), starts below the zone</pre>
+      <p style="font-size: 13px; color: var(--mute); margin: 0.75rem 0 0;">The same two equations apply to every canvas in §3. <code class="inline">PATTERN-ZOOM</code> is the one documented opt-out — its logo lives at <code class="inline">(18u, 8u)</code> bottom-right because the canvas is for video calls.</p>
+    </div>
+  </div>
+
+  <h4 style="margin-top: 2rem;">Reading order from here</h4>
+  <p style="font-size: 13.5px;">If you&rsquo;re an agent: §2 (formula) → §3 (canvas table) → §6 (catalog) → §7 (variation tiers). If you&rsquo;re a human: §1 (principle) → §6 (browse the catalog) → §10 (worked examples).</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §1 PRINCIPLE
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="principle">
+  <p class="kicker">§1</p>
+  <h2 class="section-h">Principle.</h2>
+  <p class="lede">Every block in every layout is sized from the Fibonacci sequence — <code class="inline">1, 2, 3, 5, 8, 13, 21</code> — on a single base unit (<code class="inline">1u</code>) derived from the canvas itself. Adjacent blocks pair into golden-ratio neighbours automatically. The layout reads as composed before content is written, because the proportions are decided in advance.</p>
+  <p>The layout decision shrinks to two questions: <strong>which canvas</strong> and <strong>which named pattern</strong>. Block sizes, content slots, hierarchy — all fixed by the chosen pattern. No nudging, no debate over &ldquo;is this too big.&rdquo; Forbidden block sizes: <code class="inline">4, 6, 7, 9, 10, 11, 12</code>. Allowed: <code class="inline">1, 2, 3, 5, 8, 13, 21</code>.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §2 FORMULA
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="formula">
+  <p class="kicker">§2</p>
+  <h2 class="section-h">Base-unit formula.</h2>
+  <p>Compute <code class="inline">1u</code> once per canvas. Snap-to-4 keeps it on a 4-px baseline; <code class="inline">floor</code> guarantees the grid fits inside the canvas.</p>
+<pre class="formula">short_side = min(width, height)
+ratio      = max(width, height) / short_side
+div        = (ratio &gt; 3) ? 8 : 13          # ultra-wide banners → 8 rows; everything else → 13
+1u         = floor(short_side / div / 4) * 4   # snap DOWN to 4-px baseline
+margin     = short_side - (1u × div)         # residual; gutter or safety zone
+grid_cols  = floor(max(width, height) / 1u)
+grid_rows  = floor(min(width, height) / 1u)</pre>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §3 CANVAS TABLE
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="canvases">
+  <p class="kicker">§3</p>
+  <h2 class="section-h">Canvas table.</h2>
+  <p>Locked-in canvases. <code class="inline">1u</code> and grid in <code class="inline">u</code> precomputed — the agent never recomputes for a known canvas.</p>
+  <table class="specs">
+    <thead>
+      <tr><th>Canvas</th><th>Dimensions</th><th>div</th><th>1u (px)</th><th>Grid (cols × rows in u)</th><th>Slack handling</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Square</td><td class="mono">1080 × 1080</td><td class="mono">13</td><td class="mono">80</td><td class="mono">13 × 13</td><td>20 px symmetric gutters</td></tr>
+      <tr><td>Portrait</td><td class="mono">1080 × 1350</td><td class="mono">13</td><td class="mono">80</td><td class="mono">13 × 16</td><td>20 px x · 35 px y gutters</td></tr>
+      <tr><td>Slide / Zoom 16:9</td><td class="mono">1920 × 1080</td><td class="mono">13</td><td class="mono">80</td><td class="mono">23 × 13</td><td>80 px right safety zone</td></tr>
+      <tr><td>Banner 4:1</td><td class="mono">1584 × 396</td><td class="mono">8</td><td class="mono">48</td><td class="mono">33 × 8</td><td>12 px floor</td></tr>
+      <tr><td>Case-study cover 3:2</td><td class="mono">2400 × 1600</td><td class="mono">13</td><td class="mono">120</td><td class="mono">19 × 13</td><td>60 px x · 20 px y gutters</td></tr>
+      <tr><td>Vertical poster 9:16</td><td class="mono">1080 × 1920</td><td class="mono">13</td><td class="mono">80</td><td class="mono">13 × 23</td><td>20 px x · 40 px y gutters</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §4 PROCEDURE
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="procedure">
+  <p class="kicker">§4</p>
+  <h2 class="section-h">Generation procedure.</h2>
+  <p>Five steps, in order, for any layout the agent produces. Do not skip steps. Do not improvise blocks outside the named pattern library.</p>
+  <ol class="check">
+    <li><strong>Detect the canvas.</strong> Read width and height. Look up the row in §3 to read <code class="inline">1u</code>, the grid, and the slack rule. If the canvas is not in §3, compute via §2 first.</li>
+    <li><strong>Pick a named pattern.</strong> From §6, select exactly one pattern from the canvas family. Use the default in <code class="inline">"default_for"</code>; if the brief doesn&rsquo;t match, pick a sibling listed in <code class="inline">"siblings"</code>. Never compose a fresh tiling.</li>
+    <li><strong>Compute pixel coordinates.</strong> For each block, multiply width and height in <code class="inline">u</code> by <code class="inline">1u</code>. Snap top-left corners to the grid. Record absolute <code class="inline">(x, y, w, h)</code> for every block before drawing.</li>
+    <li><strong>Assign content to slots.</strong> Each block has a slot role (§5). Drop content matching the role contract. Type stays inside the block — never crosses a grid line. If a headline doesn&rsquo;t fit, rewrite shorter rather than reduce type size below the §5 step-4 table.</li>
+    <li><strong>Validate.</strong> Run §8 before exporting. Any failure → fix and re-validate.</li>
+  </ol>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §5 SLOT VOCABULARY
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="slots">
+  <p class="kicker">§5</p>
+  <h2 class="section-h">Slot vocabulary.</h2>
+  <p>Every block in every pattern has one of seven slot roles. The role determines the content contract — what kind of element belongs in that block.</p>
+  <table class="specs">
+    <thead><tr><th>Slot</th><th>Visual shade in this doc</th><th>Content contract</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="role">HERO</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-hero); vertical-align:middle; margin-right:8px;"></span><span class="mono">#1a1a1a</span></td>
+        <td class="notes">Dominant element. Photo, pictogram cluster, single display word, or large data visual. <strong>Always corner-anchored, never centred.</strong></td>
+      </tr>
+      <tr>
+        <td class="role">HEADLINE</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-headline); vertical-align:middle; margin-right:8px;"></span><span class="mono">#4a4a4a</span></td>
+        <td class="notes">Display string. 1–4 lines of large type. Sized to fit the block height per §5 step-4 table.</td>
+      </tr>
+      <tr>
+        <td class="role">CAPTION</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-caption); vertical-align:middle; margin-right:8px;"></span><span class="mono">#cdcdcd</span></td>
+        <td class="notes">Body type. Up to 4 lines. Eyebrow + body + meta. Reading copy, not display.</td>
+      </tr>
+      <tr>
+        <td class="role">DETAIL</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-detail); vertical-align:middle; margin-right:8px;"></span><span class="mono">#e8e8e8</span></td>
+        <td class="notes">A stat, a quote, a small visual mark, a logo, a price, a number with label. Tertiary content.</td>
+      </tr>
+      <tr>
+        <td class="role">BREATH</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-breath); border:1px solid var(--ink); vertical-align:middle; margin-right:8px;"></span><span class="mono">#ffffff</span></td>
+        <td class="notes">Empty. Pure canvas, single fill color, or a single mark only. <strong>Required: every pattern has at least one BREATH block.</strong></td>
+      </tr>
+      <tr>
+        <td class="role">MARK</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-mark); vertical-align:middle; margin-right:8px;"></span><span class="mono">#000000</span></td>
+        <td class="notes">Wordmark or icon. Sized by <code class="inline">height</code> only. Lives in a corner. May overlay a BREATH block.</td>
+      </tr>
+      <tr>
+        <td class="role">ICON</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:transparent; border:1px solid var(--ink); vertical-align:middle; margin-right:8px;"></span><span class="mono">currentColor</span></td>
+        <td class="notes">A single icon from the bundled icon library. Sized as <code class="inline">floor((0.6 × 1u) / 4) × 4</code> px (48 on slide/square/portrait/poster; 28 on banner; 72 on case-study cover). Lives <em>inside</em> DETAIL / STAT / CAPTION slots above the headline or stat — additive, doesn&rsquo;t consume its own block. Never overlay the logo&rsquo;s safe zone.</td>
+      </tr>
+      <tr>
+        <td class="role" style="text-decoration: line-through; color: var(--mute);">RAIL</td>
+        <td><span style="display:inline-block; width:24px; height:14px; background:var(--slot-rail); vertical-align:middle; margin-right:8px; opacity:0.4;"></span><span class="mono" style="text-decoration: line-through;">#1a1a1a</span></td>
+        <td class="notes"><strong>Retired in v4.3.0.</strong> The 1u/2u solid accent column is no longer a slot. Existing patterns that declared RAIL now read it as BREATH (geometry unchanged, slot empty). Backward-compat alias: validation still passes RAIL as BREATH for v4.2 deliverables, but new work should use BREATH directly.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection-h">Type sizing by block height (v4.3 baseline)</h3>
+  <p>A headline must never cross a grid line. Pick the largest size that fits inside the block at the chosen line count. Body baseline raised in v4.3.0 — body 16 → 24 px on 8u/13u blocks, sub-copy 17 → 28 px under headlines.</p>
+  <table class="specs">
+    <thead><tr><th>Slot height</th><th>Display sizes (allowed)</th><th>Body sizes (v4.3 minimums)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">13u</td><td class="notes">Display 64–96 / Page headline 56</td><td class="notes">Body 24 / sub-copy 28</td></tr>
+      <tr><td class="mono">8u</td><td class="notes">Display 48–72 / Section heading 32</td><td class="notes">Body 24, Large label 20</td></tr>
+      <tr><td class="mono">5u</td><td class="notes">Section heading 32 / Large label 20</td><td class="notes">Body 18–22, Small 14</td></tr>
+      <tr><td class="mono">3u</td><td class="notes">Large label 20 / Small medium 14</td><td class="notes">Small 14–16, XSmall 12</td></tr>
+      <tr><td class="mono">2u</td><td class="notes">XSmall 12 / Tagline 14</td><td class="notes">Tagline 14, XSmall 12</td></tr>
+      <tr><td class="mono">1u</td><td class="notes">Tracked metadata 10–11</td><td class="notes">Tracked metadata 10–11</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection-h">Atmospheric backgrounds — default for slide-family canvases (v4.3)</h3>
+  <p>Slide-family patterns (PATTERN-SLIDE-COVER, -CONTENT, -STATS, -STATS-4, -QUOTE, -DIVIDER) now default to <strong>Mode 2</strong> — a bundled atmospheric background image with the directional dark overlay from <code class="inline">design.md</code> §15. Solid <code class="inline">#0f0f14</code> remains opt-in via <code class="inline">"bg_opt_out": true</code>. Square / portrait / banner / case-study cover families remain solid by default.</p>
+  <table class="specs">
+    <thead><tr><th>Pattern</th><th>Default background</th><th>Tone</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">PATTERN-SLIDE-COVER</code></td><td class="mono">bg-01.jpg</td><td>Lime–teal sweep, lime-dominant</td></tr>
+      <tr><td><code class="inline">PATTERN-SLIDE-CONTENT</code></td><td class="mono">bg-05.jpg</td><td>Lime flare left, cyan wash right</td></tr>
+      <tr><td><code class="inline">PATTERN-SLIDE-STATS / -STATS-4</code></td><td class="mono">bg-03.jpg</td><td>Lime top-glow → teal lower half</td></tr>
+      <tr><td><code class="inline">PATTERN-SLIDE-QUOTE</code></td><td class="mono">bg-07.jpg</td><td>Subdued navy, executive</td></tr>
+      <tr><td><code class="inline">PATTERN-SLIDE-DIVIDER</code></td><td class="mono">bg-06.jpg</td><td>Lime mesh, warmer</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection-h">Logo placement (system-wide rule)</h3>
+  <p>The logo position is <strong>fixed across every pattern</strong> in §6 unless a pattern explicitly opts out. Do not invent per-pattern logo placements. The MARK slot inside specific blocks (where it appears in some patterns) is for content-area marks (e.g., a caption&rsquo;s wordmark); the canvas-level logo always lives at the top-left rule below.</p>
+<pre class="formula">anchor    = top-left
+position  = (1u, 1u)                       # from canvas top-left corner
+height    = floor((0.45 × 1u) / 4) × 4    # snap-to-4 px, height-only sizing
+width     = auto                           # never set width directly
+safe_zone = 5u × 2u rectangle              # at canvas top-left
+            (underlying block content keeps critical content out)
+required  = true unless pattern.logo_opt_out is set</pre>
+
+  <h4>Computed values per canvas</h4>
+  <table class="specs">
+    <thead>
+      <tr><th>Canvas</th><th>1u</th><th>Logo height</th><th>Logo position</th><th>Safe zone (px)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Square 1080 × 1080</td><td class="mono">80</td><td class="mono">36 px</td><td class="mono">(80, 80)</td><td class="mono">400 × 160</td></tr>
+      <tr><td>Portrait 1080 × 1350</td><td class="mono">80</td><td class="mono">36 px</td><td class="mono">(80, 80)</td><td class="mono">400 × 160</td></tr>
+      <tr><td>Slide 1920 × 1080</td><td class="mono">80</td><td class="mono">36 px</td><td class="mono">(80, 80)</td><td class="mono">400 × 160</td></tr>
+      <tr><td>Banner 1584 × 396</td><td class="mono">48</td><td class="mono">20 px</td><td class="mono">(48, 48)</td><td class="mono">240 × 72</td></tr>
+      <tr><td>Case-study 2400 × 1600</td><td class="mono">120</td><td class="mono">52 px</td><td class="mono">(120, 120)</td><td class="mono">600 × 240</td></tr>
+      <tr><td>Poster 1080 × 1920</td><td class="mono">80</td><td class="mono">36 px</td><td class="mono">(80, 80)</td><td class="mono">400 × 160</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Overlay behaviour</h4>
+  <p>The logo always overlays whatever block sits at the canvas top-left. If that block is a HERO photo, the photo&rsquo;s focal point lives outside the safe zone — no faces, key visuals, or text in the top-left <code class="inline">5u × 2u</code> rectangle. If the block is a HEADLINE block, the display string starts after the safe-zone bottom edge (text-top ≥ <code class="inline">2u</code>). The logo never displaces a block — only its underlying block&rsquo;s content respects the safe zone.</p>
+
+  <h4>Pattern-level opt-outs</h4>
+  <p>A pattern declares an opt-out by adding <code class="inline">"logo_opt_out": true</code> to its JSON spec, paired with an explicit alternate placement (<code class="inline">"logo_pos": [x_u, y_u]</code> and <code class="inline">"logo_anchor"</code>). Current opt-outs:</p>
+  <ul>
+    <li><strong><code class="inline">PATTERN-ZOOM</code></strong> — opts out. Logo at <code class="inline">(18u, 8u)</code> bottom-right. Reason: the canvas hosts video; top-left logo competes with the speaker.</li>
+  </ul>
+  <p>All other patterns inherit the default top-left rule. New patterns added under §7 Tier 3 inherit the default unless their spec explicitly opts out.</p>
+
+  <h4>Logo file rules</h4>
+  <ul>
+    <li>Use the <code class="inline">inline_white</code> variant on dark canvases, <code class="inline">inline</code> on light.</li>
+    <li>Size by <code class="inline">height</code> only. <code class="inline">width</code> always <code class="inline">auto</code>.</li>
+    <li>Never recolor, rotate, mirror, shadow, glow, or apply any filter.</li>
+    <li>The logo file is the <em>only</em> place an inline color logo can appear; pictograms and icons are separate slots and follow their own rules.</li>
+  </ul>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §6 PATTERN CATALOG — 23 patterns
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="patterns">
+  <p class="kicker">§6</p>
+  <h2 class="section-h">Pattern catalog.</h2>
+  <p>Twenty-three named patterns across six canvas families. Each pattern declares: the canvas it lives on, the count and size of its blocks, the slot role of each block, the JSON spec for machine consumption, and sibling patterns to consider when content shape changes.</p>
+
+  <!-- ─────────────────────────────── -->
+  <!-- 6.1 Square family — 6 patterns  -->
+  <!-- ─────────────────────────────── -->
+  <div class="family-h">6.1 Square (13 × 13) — social square, case-study tile</div>
+  <div class="pattern-grid">
+
+    <article class="pattern" id="pattern-sq-a">
+      <div class="name-row"><span class="name">PATTERN-SQ-A</span><span class="label">L-Frame</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"  y="0"  width="80" height="80" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="80" y="0"  width="50" height="80" fill="#4a4a4a"/>
+          <rect data-role="CAPTION"  x="0"  y="80" width="80" height="50" fill="#cdcdcd"/>
+          <rect data-role="BREATH"   x="80" y="80" width="50" height="50" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1080</strong></span><span><strong>13 × 13</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">8 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">5 × 8</td><td class="mono">(8, 0)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">8 × 5</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">BREATH</td><td class="mono">5 × 5</td><td class="mono">(8, 8)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> the brief has one image-or-pictogram + one display headline + one body caption. The default for product/feature posts. Tile-style layout with the L-shape made by HERO + CAPTION framing the BREATH corner.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-B (no HERO image, just text + stat), SQ-D (quote IS the hero)</p>
+<pre class="code json">{
+  "id": "PATTERN-SQ-A",
+  "name": "L-Frame",
+  "canvas": [1080, 1080],
+  "grid":   [13, 13],
+  "blocks": [
+    { "slot": "HERO",     "u": [8,8], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [5,8], "pos": [8,0] },
+    { "slot": "CAPTION",  "u": [8,5], "pos": [0,8] },
+    { "slot": "BREATH",   "u": [5,5], "pos": [8,8] }
+  ],
+  "default_for": ["product_post", "feature_post", "case_study_tile"],
+  "siblings": ["PATTERN-SQ-B", "PATTERN-SQ-D"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-sq-b">
+      <div class="name-row"><span class="name">PATTERN-SQ-B</span><span class="label">Stack-and-Strip</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"    x="0"  y="0"  width="130" height="80" fill="#1a1a1a"/>
+          <rect data-role="CAPTION" x="0"  y="80" width="80"  height="50" fill="#cdcdcd"/>
+          <rect data-role="DETAIL"  x="80" y="80" width="50"  height="50" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1080</strong></span><span><strong>13 × 13</strong></span><span><strong>3 blocks</strong> + MARK overlay</span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">13 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">8 × 5</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">DETAIL</td><td class="mono">5 × 5</td><td class="mono">(8, 8)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> the brief has a single dominant element — a giant stat, a full-bleed photo, a wide pictogram cluster — that wants the entire top half of the canvas. The DETAIL block carries the MARK as overlay.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-A (when there's a separate headline), SQ-D (when the hero IS a quote)</p>
+<pre class="code json">{
+  "id": "PATTERN-SQ-B",
+  "name": "Stack-and-Strip",
+  "canvas": [1080, 1080],
+  "grid":   [13, 13],
+  "blocks": [
+    { "slot": "HERO",    "u": [13,8], "pos": [0,0] },
+    { "slot": "CAPTION", "u": [8,5],  "pos": [0,8] },
+    { "slot": "DETAIL",  "u": [5,5],  "pos": [8,8], "mark_overlay": true }
+  ],
+  "default_for": ["data_point_post", "single_stat_post", "hero_image_post"],
+  "siblings": ["PATTERN-SQ-A", "PATTERN-SQ-D"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-sq-c">
+      <div class="name-row"><span class="name">PATTERN-SQ-C</span><span class="label">Portrait-in-Square</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"  y="0"   width="80" height="130" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="80" y="0"   width="50" height="50"  fill="#4a4a4a"/>
+          <rect data-role="DETAIL"   x="80" y="50"  width="50" height="50"  fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="CAPTION"  x="80" y="100" width="50" height="30"  fill="#cdcdcd"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1080</strong></span><span><strong>13 × 13</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">8 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">5 × 5</td><td class="mono">(8, 0)</td></tr>
+          <tr><td class="role">DETAIL</td><td class="mono">5 × 5</td><td class="mono">(8, 5)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">5 × 3</td><td class="mono">(8, 10)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> the HERO is a full-height portrait image (a person, a product shot in vertical orientation). The right column subdivides 5+5+3=13 vertically.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-A (when HERO is square not vertical), PORT-A (when canvas is portrait, not square)</p>
+<pre class="code json">{
+  "id": "PATTERN-SQ-C",
+  "name": "Portrait-in-Square",
+  "canvas": [1080, 1080],
+  "grid":   [13, 13],
+  "blocks": [
+    { "slot": "HERO",     "u": [8,13], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [5,5],  "pos": [8,0] },
+    { "slot": "DETAIL",   "u": [5,5],  "pos": [8,5] },
+    { "slot": "CAPTION",  "u": [5,3],  "pos": [8,10] }
+  ],
+  "default_for": ["portrait_subject_post", "founder_post", "vertical_product_post"],
+  "siblings": ["PATTERN-SQ-A", "PATTERN-PORT-A"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-sq-d">
+      <div class="name-row"><span class="name">PATTERN-SQ-D</span><span class="label">Quote-Hero</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"  y="0"  width="130" height="80" fill="#4a4a4a"/>
+          <rect data-role="CAPTION"  x="0"  y="80" width="80"  height="50" fill="#cdcdcd"/>
+          <rect data-role="BREATH"   x="80" y="80" width="50"  height="50" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1080</strong></span><span><strong>13 × 13</strong></span><span><strong>3 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">MARK + meta</td><td class="mono">8 × 5</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">BREATH</td><td class="mono">5 × 5</td><td class="mono">(8, 8)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> a quote, a manifesto line, or a single bold statement IS the hero. The display string spans the full top. <strong>The only square pattern allowed to be type-centred</strong> — the quote replaces the photo.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-A (when there's an image hero), SQ-B (when there's a stat hero)</p>
+<pre class="code json">{
+  "id": "PATTERN-SQ-D",
+  "name": "Quote-Hero",
+  "canvas": [1080, 1080],
+  "grid":   [13, 13],
+  "blocks": [
+    { "slot": "HEADLINE",    "u": [13,8], "pos": [0,0], "content": "quote_or_manifesto" },
+    { "slot": "MARK + meta", "u": [8,5],  "pos": [0,8] },
+    { "slot": "BREATH",      "u": [5,5],  "pos": [8,8] }
+  ],
+  "default_for": ["quote_post", "testimonial_post", "manifesto_post", "centered_brand_loop"],
+  "siblings": ["PATTERN-SQ-A", "PATTERN-SQ-B"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-sq-e">
+      <div class="name-row"><span class="name">PATTERN-SQ-E</span><span class="label">Triple-Stat</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"  y="0"   width="130" height="30" fill="#4a4a4a"/>
+          <rect data-role="STAT-1"   x="0"  y="30"  width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-2"   x="50" y="30"  width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-3"   x="100" y="30" width="30"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="FOOTER"   x="0"  y="110" width="130" height="20" fill="#cdcdcd"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1080</strong></span><span><strong>13 × 13</strong></span><span><strong>5 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 3</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">STAT-1</td><td class="mono">5 × 8</td><td class="mono">(0, 3)</td></tr>
+          <tr><td class="role">STAT-2</td><td class="mono">5 × 8</td><td class="mono">(5, 3)</td></tr>
+          <tr><td class="role">STAT-3 + MARK</td><td class="mono">3 × 8</td><td class="mono">(10, 3)</td></tr>
+          <tr><td class="role">FOOTER</td><td class="mono">13 × 2</td><td class="mono">(0, 11)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> three stats need to share a square canvas. The third stat is narrower (3u vs 5u) — use the smallest stat there or carry the MARK in addition. The 5+5+3=13 row is canonical Fibonacci.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-B (when there's only one big stat), SLIDE-STATS (when canvas is 16:9 not square)</p>
+<pre class="code json">{
+  "id": "PATTERN-SQ-E",
+  "name": "Triple-Stat",
+  "canvas": [1080, 1080],
+  "grid":   [13, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [13,3], "pos": [0,0] },
+    { "slot": "STAT-1",   "u": [5,8],  "pos": [0,3] },
+    { "slot": "STAT-2",   "u": [5,8],  "pos": [5,3] },
+    { "slot": "STAT-3",   "u": [3,8],  "pos": [10,3], "mark_overlay": true },
+    { "slot": "FOOTER",   "u": [13,2], "pos": [0,11] }
+  ],
+  "default_for": ["three_stat_post", "by_the_numbers_post"],
+  "siblings": ["PATTERN-SQ-B", "PATTERN-SLIDE-STATS"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-sq-f">
+      <div class="name-row"><span class="name">PATTERN-SQ-F</span><span class="label">Vertical-List</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0" y="0"   width="130" height="30" fill="#4a4a4a"/>
+          <rect data-role="LIST"     x="0" y="30"  width="130" height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="FOOTER"   x="0" y="110" width="130" height="20" fill="#cdcdcd"/>
+          <line x1="0" y1="50" x2="130" y2="50" stroke="#1a1a1a" stroke-width="0.3" opacity="0.4"/>
+          <line x1="0" y1="70" x2="130" y2="70" stroke="#1a1a1a" stroke-width="0.3" opacity="0.4"/>
+          <line x1="0" y1="90" x2="130" y2="90" stroke="#1a1a1a" stroke-width="0.3" opacity="0.4"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1080</strong></span><span><strong>13 × 13</strong></span><span><strong>3 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 3</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">LIST</td><td class="mono">13 × 8</td><td class="mono">(0, 3)</td></tr>
+          <tr><td class="role">FOOTER</td><td class="mono">13 × 2</td><td class="mono">(0, 11)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> a numbered or bulleted list of 3–5 items needs the canvas. LIST block subdivides into rows of 2u each (so 4 rows of 2u = 8u — clean fit for 4 items).</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-D (when content collapses to one bold statement), PORT-C (when canvas is portrait, more vertical room)</p>
+<pre class="code json">{
+  "id": "PATTERN-SQ-F",
+  "name": "Vertical-List",
+  "canvas": [1080, 1080],
+  "grid":   [13, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [13,3], "pos": [0,0] },
+    { "slot": "LIST",     "u": [13,8], "pos": [0,3], "rows": "4 × 2u" },
+    { "slot": "FOOTER",   "u": [13,2], "pos": [0,11] }
+  ],
+  "default_for": ["numbered_list_post", "feature_list_post", "what_changes_post"],
+  "siblings": ["PATTERN-SQ-D", "PATTERN-PORT-C"]
+}</pre>
+    </article>
+
+  </div><!-- /pattern-grid square -->
+
+  <!-- ─────────────────────────────── -->
+  <!-- 6.2 Portrait family — 3 patterns -->
+  <!-- ─────────────────────────────── -->
+  <div class="family-h">6.2 Portrait (13 × 16) — social portrait</div>
+  <div class="pattern-grid">
+
+    <article class="pattern" id="pattern-port-a">
+      <div class="name-row"><span class="name">PATTERN-PORT-A</span><span class="label">Editorial Top</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 160" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"  y="0"   width="130" height="80" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="0"  y="80"  width="80"  height="50" fill="#4a4a4a"/>
+          <rect data-role="DETAIL"   x="80" y="80"  width="50"  height="50" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="CAPTION"  x="0"  y="130" width="80"  height="30" fill="#cdcdcd"/>
+          <rect data-role="MARK"     x="80" y="130" width="50"  height="30" fill="#000000"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1350</strong></span><span><strong>13 × 16</strong></span><span><strong>5 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">13 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">8 × 5</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">DETAIL</td><td class="mono">5 × 5</td><td class="mono">(8, 8)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">8 × 3</td><td class="mono">(0, 13)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">5 × 3</td><td class="mono">(8, 13)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> the brief has a top-bleed hero image + headline + detail + footer meta. The default for portrait social. Three rows: 8 + 5 + 3 = 16. Hero dominates the top half.</p>
+      <p class="siblings"><strong>Siblings:</strong> PORT-B (no headline, just hero strip), PORT-C (stat-led instead of image-led)</p>
+<pre class="code json">{
+  "id": "PATTERN-PORT-A",
+  "name": "Editorial Top",
+  "canvas": [1080, 1350],
+  "grid":   [13, 16],
+  "blocks": [
+    { "slot": "HERO",     "u": [13,8], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [8,5],  "pos": [0,8] },
+    { "slot": "DETAIL",   "u": [5,5],  "pos": [8,8] },
+    { "slot": "CAPTION",  "u": [8,3],  "pos": [0,13] },
+    { "slot": "MARK",     "u": [5,3],  "pos": [8,13] }
+  ],
+  "default_for": ["portrait_announcement", "feature_post_portrait"],
+  "siblings": ["PATTERN-PORT-B", "PATTERN-PORT-C"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-port-b">
+      <div class="name-row"><span class="name">PATTERN-PORT-B</span><span class="label">Hero-Strip</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 160" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"    x="0"  y="0"   width="130" height="130" fill="#1a1a1a"/>
+          <rect data-role="CAPTION" x="0"  y="130" width="80"  height="30"  fill="#cdcdcd"/>
+          <rect data-role="MARK"    x="80" y="130" width="50"  height="30"  fill="#000000"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1350</strong></span><span><strong>13 × 16</strong></span><span><strong>3 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">13 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">8 × 3</td><td class="mono">(0, 13)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">5 × 3</td><td class="mono">(8, 13)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> the hero photograph or visual is strong enough to carry the entire post. Caption strip carries minimal context. Editorial / image-first.</p>
+      <p class="siblings"><strong>Siblings:</strong> PORT-A (when there's a separate headline), PATTERN-COVER-A (when canvas is wider 3:2)</p>
+<pre class="code json">{
+  "id": "PATTERN-PORT-B",
+  "name": "Hero-Strip",
+  "canvas": [1080, 1350],
+  "grid":   [13, 16],
+  "blocks": [
+    { "slot": "HERO",    "u": [13,13], "pos": [0,0] },
+    { "slot": "CAPTION", "u": [8,3],   "pos": [0,13] },
+    { "slot": "MARK",    "u": [5,3],   "pos": [8,13] }
+  ],
+  "default_for": ["image_first_portrait", "editorial_portrait"],
+  "siblings": ["PATTERN-PORT-A", "PATTERN-COVER-A"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-port-c">
+      <div class="name-row"><span class="name">PATTERN-PORT-C</span><span class="label">Stat-Stack</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 160" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"  y="0"   width="130" height="50"  fill="#4a4a4a"/>
+          <rect data-role="STAT"     x="0"  y="50"  width="130" height="80"  fill="#1a1a1a"/>
+          <rect data-role="CAPTION"  x="0"  y="130" width="80"  height="30"  fill="#cdcdcd"/>
+          <rect data-role="MARK"     x="80" y="130" width="50"  height="30"  fill="#000000"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1350</strong></span><span><strong>13 × 16</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 5</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">STAT</td><td class="mono">13 × 8</td><td class="mono">(0, 5)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">8 × 3</td><td class="mono">(0, 13)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">5 × 3</td><td class="mono">(8, 13)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> a single dominant stat anchors the post — a giant percentage, a milestone number, a benchmark. The middle 13×8 STAT block holds the number; the headline contextualises above.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-B (when canvas is square not portrait), PORT-A (when there's an image instead of a stat)</p>
+<pre class="code json">{
+  "id": "PATTERN-PORT-C",
+  "name": "Stat-Stack",
+  "canvas": [1080, 1350],
+  "grid":   [13, 16],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [13,5], "pos": [0,0] },
+    { "slot": "STAT",     "u": [13,8], "pos": [0,5] },
+    { "slot": "CAPTION",  "u": [8,3],  "pos": [0,13] },
+    { "slot": "MARK",     "u": [5,3],  "pos": [8,13] }
+  ],
+  "default_for": ["single_stat_portrait", "milestone_post"],
+  "siblings": ["PATTERN-SQ-B", "PATTERN-PORT-A"]
+}</pre>
+    </article>
+
+  </div><!-- /pattern-grid portrait -->
+
+  <!-- ─────────────────────────────── -->
+  <!-- 6.3 Slide family — 7 patterns   -->
+  <!-- ─────────────────────────────── -->
+  <div class="family-h">6.3 Slide 16:9 (23 × 13) — slide cover, slide content, Zoom background</div>
+  <div class="pattern-grid">
+
+    <article class="pattern" id="pattern-slide-cover">
+      <div class="name-row"><span class="name">PATTERN-SLIDE-COVER</span><span class="label">Headline-Hero</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="RAIL"     x="0"   y="0"  width="20"  height="130" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="20"  y="0"  width="130" height="80"  fill="#4a4a4a"/>
+          <rect data-role="HERO"     x="150" y="0"  width="80"  height="130" fill="#1a1a1a"/>
+          <rect data-role="CAPTION"  x="20"  y="80" width="130" height="50"  fill="#cdcdcd"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">RAIL</td><td class="mono">2 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 8</td><td class="mono">(2, 0)</td></tr>
+          <tr><td class="role">HERO</td><td class="mono">8 × 13</td><td class="mono">(15, 0)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">13 × 5</td><td class="mono">(2, 8)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> opening a deck. Headline owns the upper-left, hero photo or pictogram cluster owns the right column, caption + meta sit below the headline. <strong>Mode 2 (atmospheric bg)</strong> swaps RAIL → BREATH and HERO → BREATH so the gradient is the only visual anchor.</p>
+      <p class="siblings"><strong>Siblings:</strong> SLIDE-DIVIDER (single-word section open), SLIDE-QUOTE (when the cover IS a quote)</p>
+<pre class="code json">{
+  "id": "PATTERN-SLIDE-COVER",
+  "name": "Headline-Hero",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "RAIL",     "u": [2,13], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [13,8], "pos": [2,0] },
+    { "slot": "HERO",     "u": [8,13], "pos": [15,0] },
+    { "slot": "CAPTION",  "u": [13,5], "pos": [2,8] }
+  ],
+  "default_for": ["deck_cover", "title_slide"],
+  "siblings": ["PATTERN-SLIDE-DIVIDER", "PATTERN-SLIDE-QUOTE"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-slide-content">
+      <div class="name-row"><span class="name">PATTERN-SLIDE-CONTENT</span><span class="label">Two-Column</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"   y="0"  width="210" height="50"  fill="#4a4a4a"/>
+          <rect data-role="LEFT"     x="0"   y="50" width="80"  height="80"  fill="#1a1a1a"/>
+          <rect data-role="RIGHT"    x="80"  y="50" width="130" height="80"  fill="#cdcdcd"/>
+          <rect data-role="RAIL"     x="210" y="0"  width="20"  height="130" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">21 × 5</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">LEFT</td><td class="mono">8 × 8</td><td class="mono">(0, 5)</td></tr>
+          <tr><td class="role">RIGHT</td><td class="mono">13 × 8</td><td class="mono">(8, 5)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">2 × 13</td><td class="mono">(21, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> standard content slide with headline + two columns. LEFT is text-heavy (8u narrow), RIGHT is visual or stat-heavy (13u wide). 21+2=23.</p>
+      <p class="siblings"><strong>Siblings:</strong> SLIDE-STATS (stat-row instead of two columns), SLIDE-QUOTE (when content collapses to a single quote)</p>
+<pre class="code json">{
+  "id": "PATTERN-SLIDE-CONTENT",
+  "name": "Two-Column",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [21,5], "pos": [0,0] },
+    { "slot": "LEFT",     "u": [8,8],  "pos": [0,5] },
+    { "slot": "RIGHT",    "u": [13,8], "pos": [8,5] },
+    { "slot": "RAIL",     "u": [2,13], "pos": [21,0] }
+  ],
+  "default_for": ["content_two_col", "text_plus_visual"],
+  "siblings": ["PATTERN-SLIDE-STATS", "PATTERN-SLIDE-QUOTE"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-slide-stats">
+      <div class="name-row"><span class="name">PATTERN-SLIDE-STATS</span><span class="label">Three-Up</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"   y="0"  width="230" height="50" fill="#4a4a4a"/>
+          <rect data-role="STAT-1"   x="0"   y="50" width="80"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-2"   x="80"  y="50" width="80"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-3"   x="160" y="50" width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="BREATH"   x="210" y="50" width="20"  height="80" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>5 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">23 × 5</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">STAT-1</td><td class="mono">8 × 8</td><td class="mono">(0, 5)</td></tr>
+          <tr><td class="role">STAT-2</td><td class="mono">8 × 8</td><td class="mono">(8, 5)</td></tr>
+          <tr><td class="role">STAT-3</td><td class="mono">5 × 8</td><td class="mono">(16, 5)</td></tr>
+          <tr><td class="role">BREATH</td><td class="mono">2 × 8</td><td class="mono">(21, 5)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> three stats need equal-ish weight. Two STAT-2 blocks are 8u wide, the third is 5u (slightly smaller — use it for the least-emphasised stat or the smallest number). 8+8+5+2=23.</p>
+      <p class="siblings"><strong>Siblings:</strong> SLIDE-STATS-4 (when there are four stats), SLIDE-CONTENT (when stats collapse to one column)</p>
+<pre class="code json">{
+  "id": "PATTERN-SLIDE-STATS",
+  "name": "Three-Up",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [23,5], "pos": [0,0] },
+    { "slot": "STAT-1",   "u": [8,8],  "pos": [0,5] },
+    { "slot": "STAT-2",   "u": [8,8],  "pos": [8,5] },
+    { "slot": "STAT-3",   "u": [5,8],  "pos": [16,5] },
+    { "slot": "BREATH",   "u": [2,8],  "pos": [21,5] }
+  ],
+  "default_for": ["three_stat_slide", "results_slide", "process_three_step"],
+  "siblings": ["PATTERN-SLIDE-STATS-4", "PATTERN-SLIDE-CONTENT"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-slide-stats-4">
+      <div class="name-row"><span class="name">PATTERN-SLIDE-STATS-4</span><span class="label">Four-Up</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"   y="0"  width="230" height="50" fill="#4a4a4a"/>
+          <rect data-role="STAT-1"   x="0"   y="50" width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-2"   x="50"  y="50" width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-3"   x="100" y="50" width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="STAT-4"   x="150" y="50" width="50"  height="80" fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="MARK"     x="200" y="50" width="30"  height="80" fill="#000000"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>6 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">23 × 5</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">STAT-1</td><td class="mono">5 × 8</td><td class="mono">(0, 5)</td></tr>
+          <tr><td class="role">STAT-2</td><td class="mono">5 × 8</td><td class="mono">(5, 5)</td></tr>
+          <tr><td class="role">STAT-3</td><td class="mono">5 × 8</td><td class="mono">(10, 5)</td></tr>
+          <tr><td class="role">STAT-4</td><td class="mono">5 × 8</td><td class="mono">(15, 5)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">3 × 8</td><td class="mono">(20, 5)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> exactly four stats need equal weight. Don&rsquo;t reduce content to three to fit SLIDE-STATS — use this. 5+5+5+5+3=23. The MARK column carries the wordmark and meta.</p>
+      <p class="siblings"><strong>Siblings:</strong> SLIDE-STATS (when there are three), SLIDE-CONTENT (when one stat dominates)</p>
+<pre class="code json">{
+  "id": "PATTERN-SLIDE-STATS-4",
+  "name": "Four-Up",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [23,5], "pos": [0,0] },
+    { "slot": "STAT-1",   "u": [5,8],  "pos": [0,5] },
+    { "slot": "STAT-2",   "u": [5,8],  "pos": [5,5] },
+    { "slot": "STAT-3",   "u": [5,8],  "pos": [10,5] },
+    { "slot": "STAT-4",   "u": [5,8],  "pos": [15,5] },
+    { "slot": "MARK",     "u": [3,8],  "pos": [20,5] }
+  ],
+  "default_for": ["four_stat_slide", "results_grid"],
+  "siblings": ["PATTERN-SLIDE-STATS", "PATTERN-SLIDE-CONTENT"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-slide-quote">
+      <div class="name-row"><span class="name">PATTERN-SLIDE-QUOTE</span><span class="label">Pull-Quote</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE"    x="0"   y="0"  width="210" height="80"  fill="#4a4a4a"/>
+          <rect data-role="ATTRIBUTION" x="0"   y="80" width="210" height="50"  fill="#cdcdcd"/>
+          <rect data-role="RAIL"        x="210" y="0"  width="20"  height="130" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>3 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">21 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">ATTRIBUTION</td><td class="mono">21 × 5</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">2 × 13</td><td class="mono">(21, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> a customer quote, a manifesto, or an analyst pull-quote owns the slide. The quote IS the hero. ATTRIBUTION row carries name, role, company.</p>
+      <p class="siblings"><strong>Siblings:</strong> SQ-D (square version of the same idea), SLIDE-DIVIDER (single-word section open)</p>
+<pre class="code json">{
+  "id": "PATTERN-SLIDE-QUOTE",
+  "name": "Pull-Quote",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "HEADLINE",    "u": [21,8], "pos": [0,0], "content": "quote" },
+    { "slot": "ATTRIBUTION", "u": [21,5], "pos": [0,8] },
+    { "slot": "RAIL",        "u": [2,13], "pos": [21,0] }
+  ],
+  "default_for": ["customer_quote_slide", "testimonial_slide", "analyst_pull_quote"],
+  "siblings": ["PATTERN-SQ-D", "PATTERN-SLIDE-DIVIDER"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-slide-divider">
+      <div class="name-row"><span class="name">PATTERN-SLIDE-DIVIDER</span><span class="label">Section-Open</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"   y="0" width="130" height="130" fill="#4a4a4a"/>
+          <rect data-role="BREATH"   x="130" y="0" width="80"  height="130" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="RAIL"     x="210" y="0" width="20"  height="130" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>3 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">BREATH</td><td class="mono">8 × 13</td><td class="mono">(13, 0)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">2 × 13</td><td class="mono">(21, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> opening a new section in a deck. Single word or short phrase fills the 13×13 left. The 8×13 BREATH provides air. 13+8+2=23.</p>
+      <p class="siblings"><strong>Siblings:</strong> SLIDE-COVER (when it&rsquo;s the deck cover, not a divider), SLIDE-QUOTE (when divider becomes a quote)</p>
+<pre class="code json">{
+  "id": "PATTERN-SLIDE-DIVIDER",
+  "name": "Section-Open",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [13,13], "pos": [0,0] },
+    { "slot": "BREATH",   "u": [8,13],  "pos": [13,0] },
+    { "slot": "RAIL",     "u": [2,13],  "pos": [21,0] }
+  ],
+  "default_for": ["section_divider", "chapter_open"],
+  "siblings": ["PATTERN-SLIDE-COVER", "PATTERN-SLIDE-QUOTE"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-zoom">
+      <div class="name-row"><span class="name">PATTERN-ZOOM</span><span class="label">Quiet-Mark</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 230 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="BREATH" x="0" y="0" width="230" height="130" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="MARK"   x="180" y="80" width="50" height="30" fill="#000000"/>
+          <use href="#logo-placeholder" x="185" y="92" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1920 × 1080</strong></span><span><strong>23 × 13</strong></span><span><strong>1 block</strong> + MARK overlay</span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">BREATH</td><td class="mono">23 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">MARK overlay</td><td class="mono">5 × 3</td><td class="mono">(18, 8)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> a Zoom / video-call background. The canvas should stay quiet so the speaker is the focus. MARK lives 2u from right and 2u from bottom.</p>
+      <p class="siblings"><strong>Siblings:</strong> SLIDE-COVER Mode 2 (atmospheric bg cover)</p>
+<pre class="code json">{
+  "id": "PATTERN-ZOOM",
+  "name": "Quiet-Mark",
+  "canvas": [1920, 1080],
+  "grid":   [23, 13],
+  "blocks": [
+    { "slot": "BREATH", "u": [23,13], "pos": [0,0] },
+    { "slot": "MARK",   "u": [5,3],   "pos": [18,8], "overlay": true }
+  ],
+  "logo_opt_out": true,
+  "logo_anchor":  "bottom-right",
+  "logo_pos":     [18, 8],
+  "logo_reason":  "video call canvas; top-left logo competes with speaker",
+  "default_for":  ["zoom_background", "video_call_bg"],
+  "siblings":     ["PATTERN-SLIDE-COVER"]
+}</pre>
+    </article>
+
+  </div><!-- /pattern-grid slide -->
+
+  <!-- ─────────────────────────────── -->
+  <!-- 6.4 Banner family — 3 patterns  -->
+  <!-- ─────────────────────────────── -->
+  <div class="family-h">6.4 Banner 4:1 (33 × 8) — LinkedIn banner, ultra-wide</div>
+  <div class="pattern-grid full">
+
+    <article class="pattern" id="pattern-banner-a">
+      <div class="name-row"><span class="name">PATTERN-BANNER-A</span><span class="label">Photo-Headline-Mark</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 330 80" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"   y="0" width="210" height="80" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="210" y="0" width="80"  height="80" fill="#4a4a4a"/>
+          <rect data-role="MARK"     x="290" y="0" width="30"  height="80" fill="#000000"/>
+          <rect data-role="RAIL"     x="320" y="0" width="10"  height="80" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1584 × 396</strong></span><span><strong>33 × 8</strong></span><span><strong>4 blocks</strong></span><span><strong>div = 8</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">21 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">8 × 8</td><td class="mono">(21, 0)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">3 × 8</td><td class="mono">(29, 0)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">1 × 8</td><td class="mono">(32, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> default LinkedIn banner. Pictogram cluster or cyan glow on the left, headline mid-right, wordmark + meta in the right column, 1u accent rail at the right edge. 21+8+3+1=33. The only canvas family that uses div=8.</p>
+      <p class="siblings"><strong>Siblings:</strong> BANNER-B (multi-photo), BANNER-C (wordmark-heavy, no hero photo)</p>
+<pre class="code json">{
+  "id": "PATTERN-BANNER-A",
+  "name": "Photo-Headline-Mark",
+  "canvas": [1584, 396],
+  "grid":   [33, 8],
+  "blocks": [
+    { "slot": "HERO",     "u": [21,8], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [8,8],  "pos": [21,0] },
+    { "slot": "MARK",     "u": [3,8],  "pos": [29,0] },
+    { "slot": "RAIL",     "u": [1,8],  "pos": [32,0] }
+  ],
+  "default_for": ["linkedin_banner_company", "linkedin_banner_personal"],
+  "siblings": ["PATTERN-BANNER-B", "PATTERN-BANNER-C"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-banner-b">
+      <div class="name-row"><span class="name">PATTERN-BANNER-B</span><span class="label">Three-Strip</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 330 80" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"   y="0" width="130" height="80" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="130" y="0" width="130" height="80" fill="#4a4a4a"/>
+          <rect data-role="MARK"     x="260" y="0" width="50"  height="80" fill="#000000"/>
+          <rect data-role="BREATH"   x="310" y="0" width="20"  height="80" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.5"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1584 × 396</strong></span><span><strong>33 × 8</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">13 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 8</td><td class="mono">(13, 0)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">5 × 8</td><td class="mono">(26, 0)</td></tr>
+          <tr><td class="role">BREATH</td><td class="mono">2 × 8</td><td class="mono">(31, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> banner needs equal hero + headline weight. Two 13u strips, then a 5u mark + 2u breath. 13+13+5+2=33.</p>
+      <p class="siblings"><strong>Siblings:</strong> BANNER-A (default — hero dominates)</p>
+<pre class="code json">{
+  "id": "PATTERN-BANNER-B",
+  "name": "Three-Strip",
+  "canvas": [1584, 396],
+  "grid":   [33, 8],
+  "blocks": [
+    { "slot": "HERO",     "u": [13,8], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [13,8], "pos": [13,0] },
+    { "slot": "MARK",     "u": [5,8],  "pos": [26,0] },
+    { "slot": "BREATH",   "u": [2,8],  "pos": [31,0] }
+  ],
+  "default_for": ["multi_photo_banner"],
+  "siblings": ["PATTERN-BANNER-A"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-banner-c">
+      <div class="name-row"><span class="name">PATTERN-BANNER-C</span><span class="label">Wordmark-Heavy</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 330 80" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"   y="0" width="210" height="80" fill="#4a4a4a"/>
+          <rect data-role="MARK"     x="210" y="0" width="80"  height="80" fill="#000000"/>
+          <rect data-role="meta"     x="290" y="0" width="30"  height="80" fill="#cdcdcd"/>
+          <rect data-role="RAIL"     x="320" y="0" width="10"  height="80" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1584 × 396</strong></span><span><strong>33 × 8</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">21 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">8 × 8</td><td class="mono">(21, 0)</td></tr>
+          <tr><td class="role">meta</td><td class="mono">3 × 8</td><td class="mono">(29, 0)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">1 × 8</td><td class="mono">(32, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> typography-driven banner — no hero image, just a long display headline + an outsized wordmark. The 21u HEADLINE accommodates ~12–18 chars at large display sizes. 21+8+3+1=33.</p>
+      <p class="siblings"><strong>Siblings:</strong> BANNER-A (when there&rsquo;s an image), BANNER-B (when text and image share equal weight)</p>
+<pre class="code json">{
+  "id": "PATTERN-BANNER-C",
+  "name": "Wordmark-Heavy",
+  "canvas": [1584, 396],
+  "grid":   [33, 8],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [21,8], "pos": [0,0] },
+    { "slot": "MARK",     "u": [8,8],  "pos": [21,0] },
+    { "slot": "meta",     "u": [3,8],  "pos": [29,0] },
+    { "slot": "RAIL",     "u": [1,8],  "pos": [32,0] }
+  ],
+  "default_for": ["typography_banner", "personal_brand_banner"],
+  "siblings": ["PATTERN-BANNER-A", "PATTERN-BANNER-B"]
+}</pre>
+    </article>
+
+  </div><!-- /pattern-grid banner -->
+
+  <!-- ─────────────────────────────── -->
+  <!-- 6.5 Vertical poster — 2 patterns -->
+  <!-- ─────────────────────────────── -->
+  <div class="family-h">6.5 Vertical poster (13 × 23) — event poster, 9:16</div>
+  <div class="pattern-grid">
+
+    <article class="pattern" id="pattern-poster-a">
+      <div class="name-row"><span class="name">PATTERN-POSTER-A</span><span class="label">Vertical Billboard</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 230" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"  y="0"   width="130" height="130" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="0"  y="130" width="80"  height="80"  fill="#4a4a4a"/>
+          <rect data-role="DETAIL"   x="80" y="130" width="50"  height="80"  fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="MARK"     x="0"  y="210" width="130" height="20"  fill="#000000"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1920</strong></span><span><strong>13 × 23</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">13 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">8 × 8</td><td class="mono">(0, 13)</td></tr>
+          <tr><td class="role">DETAIL</td><td class="mono">5 × 8</td><td class="mono">(8, 13)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">13 × 2</td><td class="mono">(0, 21)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> event poster, vertical billboard, 9:16 print collateral. Hero photo top, content in middle, footer strip with mark + venue + URL at bottom. 13+8+2=23.</p>
+      <p class="siblings"><strong>Siblings:</strong> POSTER-B (stat-led instead of image-led), PORT-A (when canvas is 4:5 not 9:16)</p>
+<pre class="code json">{
+  "id": "PATTERN-POSTER-A",
+  "name": "Vertical Billboard",
+  "canvas": [1080, 1920],
+  "grid":   [13, 23],
+  "blocks": [
+    { "slot": "HERO",     "u": [13,13], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [8,8],   "pos": [0,13] },
+    { "slot": "DETAIL",   "u": [5,8],   "pos": [8,13] },
+    { "slot": "MARK",     "u": [13,2],  "pos": [0,21] }
+  ],
+  "default_for": ["event_poster", "vertical_billboard"],
+  "siblings": ["PATTERN-POSTER-B", "PATTERN-PORT-A"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-poster-b">
+      <div class="name-row"><span class="name">PATTERN-POSTER-B</span><span class="label">Stat-Centred</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 130 230" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0" y="0"   width="130" height="80"  fill="#4a4a4a"/>
+          <rect data-role="STAT"     x="0" y="80"  width="130" height="130" fill="#1a1a1a"/>
+          <rect data-role="MARK"     x="0" y="210" width="130" height="20"  fill="#000000"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>1080 × 1920</strong></span><span><strong>13 × 23</strong></span><span><strong>3 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">STAT</td><td class="mono">13 × 13</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">MARK</td><td class="mono">13 × 2</td><td class="mono">(0, 21)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> the poster is anchored by a single dominant stat or registration figure. 13×13 STAT block centres the number. 8+13+2=23.</p>
+      <p class="siblings"><strong>Siblings:</strong> POSTER-A (image-led), PORT-C (when canvas is 4:5)</p>
+<pre class="code json">{
+  "id": "PATTERN-POSTER-B",
+  "name": "Stat-Centred",
+  "canvas": [1080, 1920],
+  "grid":   [13, 23],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [13,8],  "pos": [0,0] },
+    { "slot": "STAT",     "u": [13,13], "pos": [0,8] },
+    { "slot": "MARK",     "u": [13,2],  "pos": [0,21] }
+  ],
+  "default_for": ["stat_poster", "registration_poster"],
+  "siblings": ["PATTERN-POSTER-A", "PATTERN-PORT-C"]
+}</pre>
+    </article>
+
+  </div><!-- /pattern-grid poster -->
+
+  <!-- ─────────────────────────────── -->
+  <!-- 6.6 Case-study cover — 2 patterns -->
+  <!-- ─────────────────────────────── -->
+  <div class="family-h">6.6 Case-study cover (19 × 13) — 2400 × 1600, 3:2</div>
+  <div class="pattern-grid">
+
+    <article class="pattern" id="pattern-cover-a">
+      <div class="name-row"><span class="name">PATTERN-COVER-A</span><span class="label">Editorial Hero</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 190 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HERO"     x="0"   y="0"  width="130" height="130" fill="#1a1a1a"/>
+          <rect data-role="HEADLINE" x="130" y="0"  width="50"  height="80"  fill="#4a4a4a"/>
+          <rect data-role="DETAIL"   x="130" y="80" width="50"  height="50"  fill="#e8e8e8" stroke="#1a1a1a" stroke-width="0.5"/>
+          <rect data-role="RAIL"     x="180" y="0"  width="10"  height="130" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>2400 × 1600</strong></span><span><strong>19 × 13</strong></span><span><strong>4 blocks</strong></span><span><strong>1u = 120</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HERO</td><td class="mono">13 × 13</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">HEADLINE</td><td class="mono">5 × 8</td><td class="mono">(13, 0)</td></tr>
+          <tr><td class="role">DETAIL</td><td class="mono">5 × 5</td><td class="mono">(13, 8)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">1 × 13</td><td class="mono">(18, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> case-study or report cover with a strong hero image. 13×13 photo on the left, headline + project metadata stacked on the right (5+5+3=13 column subdivision implied by the right column&rsquo;s 8+5=13 height). 1u thinnest accent rail at the right edge.</p>
+      <p class="siblings"><strong>Siblings:</strong> COVER-B (when there&rsquo;s no strong photo), POSTER-A (when canvas is 9:16)</p>
+<pre class="code json">{
+  "id": "PATTERN-COVER-A",
+  "name": "Editorial Hero",
+  "canvas": [2400, 1600],
+  "grid":   [19, 13],
+  "blocks": [
+    { "slot": "HERO",     "u": [13,13], "pos": [0,0] },
+    { "slot": "HEADLINE", "u": [5,8],   "pos": [13,0] },
+    { "slot": "DETAIL",   "u": [5,5],   "pos": [13,8] },
+    { "slot": "RAIL",     "u": [1,13],  "pos": [18,0] }
+  ],
+  "default_for": ["case_study_cover", "report_cover", "marketing_cover"],
+  "siblings": ["PATTERN-COVER-B", "PATTERN-POSTER-A"]
+}</pre>
+    </article>
+
+    <article class="pattern" id="pattern-cover-b">
+      <div class="name-row"><span class="name">PATTERN-COVER-B</span><span class="label">Headline-First</span></div>
+      <div class="topology">
+        <svg viewBox="0 0 190 130" xmlns="http://www.w3.org/2000/svg">
+          <rect data-role="HEADLINE" x="0"   y="0"  width="130" height="80"  fill="#4a4a4a"/>
+          <rect data-role="CAPTION"  x="0"   y="80" width="130" height="50"  fill="#cdcdcd"/>
+          <rect data-role="HERO"     x="130" y="0"  width="50"  height="130" fill="#1a1a1a"/>
+          <rect data-role="RAIL"     x="180" y="0"  width="10"  height="130" fill="#1a1a1a"/>
+          <use href="#logo-placeholder" x="10" y="10" width="40" height="4.5"/>
+        </svg>
+      </div>
+      <div class="meta-row"><span><strong>2400 × 1600</strong></span><span><strong>19 × 13</strong></span><span><strong>4 blocks</strong></span></div>
+      <table class="specs">
+        <thead><tr><th>Slot</th><th>u × u</th><th>Pos (u)</th></tr></thead>
+        <tbody>
+          <tr><td class="role">HEADLINE</td><td class="mono">13 × 8</td><td class="mono">(0, 0)</td></tr>
+          <tr><td class="role">CAPTION</td><td class="mono">13 × 5</td><td class="mono">(0, 8)</td></tr>
+          <tr><td class="role">HERO</td><td class="mono">5 × 13</td><td class="mono">(13, 0)</td></tr>
+          <tr><td class="role">RAIL</td><td class="mono">1 × 13</td><td class="mono">(18, 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="when"><strong>Use when:</strong> case-study cover led by typography rather than imagery. Display headline + caption fill the left 13u; HERO is a narrower vertical photo or pictogram on the right.</p>
+      <p class="siblings"><strong>Siblings:</strong> COVER-A (image-led), SLIDE-DIVIDER (when it&rsquo;s a deck divider not a cover)</p>
+<pre class="code json">{
+  "id": "PATTERN-COVER-B",
+  "name": "Headline-First",
+  "canvas": [2400, 1600],
+  "grid":   [19, 13],
+  "blocks": [
+    { "slot": "HEADLINE", "u": [13,8],  "pos": [0,0] },
+    { "slot": "CAPTION",  "u": [13,5],  "pos": [0,8] },
+    { "slot": "HERO",     "u": [5,13],  "pos": [13,0] },
+    { "slot": "RAIL",     "u": [1,13],  "pos": [18,0] }
+  ],
+  "default_for": ["typography_led_cover", "report_cover_text"],
+  "siblings": ["PATTERN-COVER-A", "PATTERN-SLIDE-DIVIDER"]
+}</pre>
+    </article>
+
+  </div><!-- /pattern-grid cover -->
+
+</section><!-- /§6 -->
+
+<!-- ════════════════════════════════════════════════════════════════
+     §7 VARIATION TIERS
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="variation">
+  <p class="kicker">§7</p>
+  <h2 class="section-h">Variation tiers.</h2>
+  <p>Three tiers of variation, in order of increasing autonomy. Tier 1 is the agent&rsquo;s default mode. Tier 3 is reserved for cases where no existing pattern fits.</p>
+
+  <div class="tier" id="tier-1">
+    <div class="tier-head">
+      <span class="tier-num">TIER 1</span>
+      <span class="tier-name">Content swap</span>
+      <span class="tier-rule">same pattern · different copy</span>
+    </div>
+    <p>Same pattern, different content. Slot roles unchanged. The agent drops new copy / imagery into existing slots, respecting the slot&rsquo;s content contract from §5.</p>
+    <h4>Rules</h4>
+    <ol>
+      <li><strong>Match the slot&rsquo;s content contract.</strong> HERO accepts photo / pictogram / single display word. HEADLINE accepts 1–4 lines of display type. CAPTION accepts body type only. Don&rsquo;t put body copy in HEADLINE; don&rsquo;t put a stat in CAPTION.</li>
+      <li><strong>Size type to fit the block.</strong> Use the §5 step-4 table. If a headline doesn&rsquo;t fit at the largest allowed size, rewrite shorter — don&rsquo;t step type down past the table&rsquo;s minimum.</li>
+      <li><strong>Don&rsquo;t move blocks.</strong> Block positions and sizes are fixed by the pattern. Only the content inside changes.</li>
+    </ol>
+    <h4>Example</h4>
+    <p><code class="inline">PATTERN-SQ-A</code> applied to:</p>
+    <ul>
+      <li>Product post — HERO is a product photo, HEADLINE is the product name.</li>
+      <li>Feature announcement — HERO is a pictogram cluster, HEADLINE is the feature line.</li>
+      <li>Customer logo wall — HERO is a 4×4 logo grid, HEADLINE is &ldquo;Our customers&rdquo;.</li>
+    </ul>
+    <p>All three use the same `PATTERN-SQ-A` topology. The composition feels different because the content is different — the proportional logic stays identical.</p>
+  </div>
+
+  <div class="tier" id="tier-2">
+    <div class="tier-head">
+      <span class="tier-num">TIER 2</span>
+      <span class="tier-name">Pattern choice</span>
+      <span class="tier-rule">same canvas · sibling pattern</span>
+    </div>
+    <p>Same canvas family, different pattern. Triggered when the brief&rsquo;s content shape doesn&rsquo;t fit the current pattern&rsquo;s slots cleanly. The agent picks a sibling pattern from the same family.</p>
+    <h4>Decision tree (square 13 × 13)</h4>
+    <div class="decision">brief asks for…<br>
+      <span class="branch">┝ image + headline + caption    → <strong>PATTERN-SQ-A</strong> (L-Frame)</span><br>
+      <span class="branch">┝ single big stat + caption     → <strong>PATTERN-SQ-B</strong> (Stack-and-Strip)</span><br>
+      <span class="branch">┝ vertical-portrait subject     → <strong>PATTERN-SQ-C</strong> (Portrait-in-Square)</span><br>
+      <span class="branch">┝ quote / manifesto             → <strong>PATTERN-SQ-D</strong> (Quote-Hero)</span><br>
+      <span class="branch">┝ three stats                   → <strong>PATTERN-SQ-E</strong> (Triple-Stat)</span><br>
+      <span class="branch">┕ numbered list 3–5 items       → <strong>PATTERN-SQ-F</strong> (Vertical-List)</span>
+    </div>
+    <h4>Decision tree (slide 23 × 13)</h4>
+    <div class="decision">brief asks for…<br>
+      <span class="branch">┝ deck cover                    → <strong>PATTERN-SLIDE-COVER</strong></span><br>
+      <span class="branch">┝ section divider               → <strong>PATTERN-SLIDE-DIVIDER</strong></span><br>
+      <span class="branch">┝ two-column content            → <strong>PATTERN-SLIDE-CONTENT</strong></span><br>
+      <span class="branch">┝ three stats                   → <strong>PATTERN-SLIDE-STATS</strong></span><br>
+      <span class="branch">┝ four stats                    → <strong>PATTERN-SLIDE-STATS-4</strong></span><br>
+      <span class="branch">┝ pull quote                    → <strong>PATTERN-SLIDE-QUOTE</strong></span><br>
+      <span class="branch">┕ Zoom background               → <strong>PATTERN-ZOOM</strong></span>
+    </div>
+    <h4>Rules</h4>
+    <ol>
+      <li><strong>Stay inside the canvas family.</strong> Don&rsquo;t cross from square to portrait by picking a sibling — that&rsquo;s a different decision (canvas first, then pattern).</li>
+      <li><strong>Read the <code class="inline">"siblings"</code> list in the JSON spec.</strong> Each pattern declares its compatible siblings. Pick from that list.</li>
+      <li><strong>If no sibling fits, escalate to Tier 3.</strong></li>
+    </ol>
+  </div>
+
+  <div class="tier" id="tier-3">
+    <div class="tier-head">
+      <span class="tier-num">TIER 3</span>
+      <span class="tier-name">New pattern creation</span>
+      <span class="tier-rule">when no existing pattern fits</span>
+    </div>
+    <p>When the brief&rsquo;s content shape doesn&rsquo;t fit any existing pattern, the agent designs a new one. New patterns are added to the library and become available for future use.</p>
+    <h4>Hard rules for new patterns</h4>
+    <ol>
+      <li><strong>Tile the grid completely.</strong> Sum of block widths along each row = grid width in <code class="inline">u</code>. Sum of block heights along each column = grid height in <code class="inline">u</code>. No gaps, no overlaps.</li>
+      <li><strong>Fibonacci sizes only.</strong> Every block dimension ∈ <code class="inline">{1, 2, 3, 5, 8, 13, 21}</code>. No <code class="inline">4, 6, 7, 9, 10, 11, 12</code> — even &ldquo;just this once.&rdquo;</li>
+      <li><strong>At least one BREATH block.</strong> No exceptions.</li>
+      <li><strong>Hero (or dominant block) corner-anchored.</strong> Never centred. Centre alignment reserved for type-IS-the-hero patterns (e.g. SQ-D Quote-Hero).</li>
+      <li><strong>Asymmetric.</strong> No mirror, no top/bottom reflection.</li>
+      <li><strong>At most two large blocks.</strong> One of size 13 or 21 maximum per pattern. Two competing big blocks = two heroes = no hero.</li>
+    </ol>
+    <h4>Documentation requirements</h4>
+    <p>Every new pattern must include:</p>
+    <ul>
+      <li>A name (<code class="inline">PATTERN-{family}-{letter}</code>) and a one-word descriptor (e.g. &ldquo;L-Frame&rdquo;, &ldquo;Triple-Stat&rdquo;).</li>
+      <li>A topology SVG diagram in this catalog format.</li>
+      <li>A block spec table.</li>
+      <li>A &ldquo;use when&rdquo; description: the content shape this pattern fits.</li>
+      <li>A siblings list: which existing patterns it relates to.</li>
+      <li>A JSON spec block matching the format used in §6.</li>
+    </ul>
+    <h4>Sanity check</h4>
+    <p>Before declaring a new pattern, verify the brief actually doesn&rsquo;t fit any existing one:</p>
+    <ol>
+      <li>Walk the §6 catalog for the relevant canvas family.</li>
+      <li>For each pattern, ask: &ldquo;Could this content fit by rewriting copy or shifting visual emphasis?&rdquo;</li>
+      <li>If yes for any existing pattern → use that one.</li>
+      <li>If no for all → design a new pattern.</li>
+    </ol>
+    <p>Most briefs fit an existing pattern with Tier 1 or Tier 2 variation. New patterns should be rare. The library currently has 23 patterns covering the seven canvas families; further additions should fill genuine gaps, not redundant variants.</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §8 VALIDATION CHECKLIST
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="validation">
+  <p class="kicker">§8</p>
+  <h2 class="section-h">Validation checklist.</h2>
+  <p>Run before exporting any composition. Any failure → fix and re-validate.</p>
+  <ol class="check">
+    <li><strong>Fibonacci-only blocks.</strong> Every block dimension ∈ <code class="inline">{1, 2, 3, 5, 8, 13, 21}</code>. No <code class="inline">4, 6, 7, 9, 10</code>.</li>
+    <li><strong>Blocks tile the grid.</strong> Row widths and column heights sum to the grid totals. No gaps, no overlaps.</li>
+    <li><strong>Hero in a corner.</strong> The HERO block is anchored top-left, top-right, bottom-left, or bottom-right — never centred.</li>
+    <li><strong>One BREATH block.</strong> At least one block is empty (solid fill, single mark, or pure canvas).</li>
+    <li><strong>One accent moment.</strong> The brand accent (color, lime, gradient — your brand&rsquo;s signal) appears in exactly one block. Two accents = the accent is no longer accenting.</li>
+    <li><strong>Type stays in its block.</strong> No headline, caption, or label crosses a grid line. If it does, rewrite shorter or step the size down per §5.</li>
+    <li><strong>Logo placed per §5 rule.</strong> Top-left at <code class="inline">(1u, 1u)</code>, height <code class="inline">floor((0.45 × 1u) / 4) × 4</code>, width auto. No recolor, rotation, shadow, or filter. Underlying block&rsquo;s content respects the <code class="inline">5u × 2u</code> safe zone. Opt-outs only via documented <code class="inline">logo_opt_out</code> flag in pattern spec.</li>
+    <li><strong>Pattern, not improvisation.</strong> The layout matches one named pattern from §6 — not a fresh composition (Tier 1 or Tier 2 only). If a new pattern was needed, Tier 3 documentation is complete.</li>
+    <li><strong>No mirror, no centre fallback.</strong> The composition is asymmetric. Centre alignment limited to documented exceptions (SQ-D Quote-Hero, SLIDE-DIVIDER single-word).</li>
+    <li><strong>Pixel coordinates recorded.</strong> Every block has an absolute <code class="inline">(x, y, w, h)</code> derived from <code class="inline">1u × Fibonacci</code>. No floating-point fudges.</li>
+  </ol>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §9 ANTI-PATTERNS
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="anti-patterns">
+  <p class="kicker">§9</p>
+  <h2 class="section-h">Anti-patterns.</h2>
+  <div class="rules-grid">
+    <div class="rules-card do">
+      <h4>Do</h4>
+      <ul>
+        <li>Use only Fibonacci-sized blocks: <code class="inline">1, 2, 3, 5, 8, 13, 21</code>.</li>
+        <li>Pick exactly one named pattern from §6 per canvas.</li>
+        <li>Let blocks share an edge — they tile the grid completely.</li>
+        <li>Push the hero into a corner; let smaller blocks orbit it.</li>
+        <li>Reserve at least one block as breathing space.</li>
+        <li>Apply your brand tokens on top — colors, type, atmosphere.</li>
+      </ul>
+    </div>
+    <div class="rules-card dont">
+      <h4>Don't</h4>
+      <ul>
+        <li>Don&rsquo;t introduce non-Fibonacci sizes — even &ldquo;just this once.&rdquo;</li>
+        <li>Don&rsquo;t centre the hero. The grid is asymmetric on purpose.</li>
+        <li>Don&rsquo;t mirror left/right or top/bottom.</li>
+        <li>Don&rsquo;t stack two large blocks (<code class="inline">13</code> or <code class="inline">21</code>) as the same role.</li>
+        <li>Don&rsquo;t fill every block — empty space is a block, too.</li>
+        <li>Don&rsquo;t override slot roles — a CAPTION block is not a HERO block.</li>
+        <li>Don&rsquo;t reach for this system for product UI or dense data tables — those use the 4-px grid.</li>
+        <li>Don&rsquo;t combine two patterns in one canvas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §10 WORKED EXAMPLES
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="worked">
+  <p class="kicker">§10</p>
+  <h2 class="section-h">Worked examples.</h2>
+  <p>Three end-to-end walkthroughs showing how the procedure produces a deliverable. Each example traces canvas detection → pattern choice → coordinates → content → validation.</p>
+
+  <div class="worked">
+    <h4>Example 1 — Tier 1 (content swap)</h4>
+    <p style="font-size:13.5px; margin-bottom:1rem;"><strong>Brief:</strong> &ldquo;Make me a square social post announcing our v4 release. Hero: pictogram cluster. Headline: &lsquo;Reconciled v4.0&rsquo;. Caption: short release note.&rdquo;</p>
+    <div class="step"><span class="n">1</span><p><strong>Canvas:</strong> 1080 × 1080 (square social). Look up §3 row → <code>1u = 80</code>, grid <code>13 × 13</code>, 20 px symmetric gutters.</p></div>
+    <div class="step"><span class="n">2</span><p><strong>Pattern:</strong> brief = image + headline + caption. Square decision tree (§7 Tier 2) → <code>PATTERN-SQ-A</code> &ldquo;L-Frame.&rdquo;</p></div>
+    <div class="step"><span class="n">3</span><p><strong>Coordinates:</strong> HERO <code>(20,20,640,640)</code> · HEADLINE <code>(660,20,400,640)</code> · CAPTION <code>(20,660,640,400)</code> · BREATH <code>(660,660,400,400)</code>.</p></div>
+    <div class="step"><span class="n">4</span><p><strong>Content:</strong> HERO ← pictogram cluster on dark surface. HEADLINE ← &ldquo;Reconciled v4.0&rdquo; in display type, 2 lines. CAPTION ← release note + meta. BREATH ← brand-accent fill with single MARK overlay.</p></div>
+    <div class="step"><span class="n">5</span><p><strong>Validate:</strong> all 10 §8 rules pass. Export.</p></div>
+  </div>
+
+  <div class="worked">
+    <h4>Example 2 — Tier 2 (pattern switch)</h4>
+    <p style="font-size:13.5px; margin-bottom:1rem;"><strong>Brief:</strong> Same canvas, but the customer success team comes back: &ldquo;Drop the pictogram and use this customer quote instead — &lsquo;We saved 30% in 90 days&rsquo; — by Sarah Chen, Acme Corp.&rdquo;</p>
+    <div class="step"><span class="n">1</span><p><strong>Canvas:</strong> unchanged — 1080 × 1080.</p></div>
+    <div class="step"><span class="n">2</span><p><strong>Pattern reconsidered:</strong> the brief is now quote + attribution. SQ-A&rsquo;s HERO slot expects an image; a quote in HERO violates the slot contract. Walk the SQ-A siblings list → <code>PATTERN-SQ-D</code> &ldquo;Quote-Hero.&rdquo; Switch.</p></div>
+    <div class="step"><span class="n">3</span><p><strong>Coordinates:</strong> HEADLINE <code>(20,20,1040,640)</code> [the quote] · MARK+meta <code>(20,660,640,400)</code> · BREATH <code>(660,660,400,400)</code>.</p></div>
+    <div class="step"><span class="n">4</span><p><strong>Content:</strong> HEADLINE ← &ldquo;We saved 30% in 90 days&rdquo; in display italic. MARK ← attribution &ldquo;Sarah Chen · Acme Corp&rdquo;. BREATH ← solid accent fill.</p></div>
+    <div class="step"><span class="n">5</span><p><strong>Validate:</strong> all 10 §8 rules pass. SQ-D is one of two documented centre-alignment exceptions, so rule 9 still passes. Export.</p></div>
+  </div>
+
+  <div class="worked">
+    <h4>Example 3 — Tier 3 (new pattern creation)</h4>
+    <p style="font-size:13.5px; margin-bottom:1rem;"><strong>Brief:</strong> &ldquo;Build me a 1080 × 1080 carousel slide that shows a 2 × 3 grid of customer logos with a single headline above. We&rsquo;ve got six logos.&rdquo;</p>
+    <div class="step"><span class="n">1</span><p><strong>Canvas:</strong> 1080 × 1080 — square. <code>1u = 80</code>, grid 13 × 13.</p></div>
+    <div class="step"><span class="n">2</span><p><strong>Pattern walk:</strong> SQ-A (one HERO slot, can&rsquo;t hold a 2×3 grid). SQ-B (one HERO + caption). SQ-C (vertical hero). SQ-D (quote). SQ-E (3-stat row). SQ-F (vertical list of items). None tiles a 2×3 logo grid cleanly.</p></div>
+    <div class="step"><span class="n">3</span><p><strong>Tier 3 — design new pattern.</strong> Brief: 6 logos in 2 rows of 3. Each logo cell needs to be Fibonacci-sized. Try: HEADLINE 13×3 strip + LOGO-GRID block 13×8 subdividing 4+4+5 wide × 4+4 tall — but 4 isn&rsquo;t Fibonacci. Reject. Try: 13×3 headline + 13×8 grid subdividing 5+5+3 wide × 5+3 tall — Fibonacci ✓ but not 2×3. Reject. Try: <strong>PATTERN-SQ-G &ldquo;Logo-Wall&rdquo;</strong>: 13×3 HEADLINE + 13×8 LOGO-GRID (subdivides 5+5+3 wide × 5+3 tall — only fits if 5 logos arranged 3+2). Re-scope brief to 5 logos? Or refit — try 2 rows of 3: 5+5+3 wide × 3+5 tall = 13×8. That gives 6 cells of 5×3, 5×3, 3×3, 5×5, 5×5, 3×5. Cells aren&rsquo;t equal but all Fibonacci ✓.</p></div>
+    <div class="step"><span class="n">4</span><p><strong>Decision:</strong> equal-cell logo walls don&rsquo;t fit a 13×13 canvas. Either (a) ask the user to drop a logo to 5 (then SQ-E or new SQ-G fits), or (b) move to portrait 13×16 where the LOGO-GRID block can subdivide cleaner. Surfacing the gap to the user is the right move — don&rsquo;t paper over with a non-Fibonacci subdivision.</p></div>
+    <div class="step"><span class="n">5</span><p><strong>Outcome:</strong> the system correctly refuses the brief as stated and proposes two fixes. Tier 3 isn&rsquo;t about forcing a new pattern — it&rsquo;s about identifying genuine gaps and either filling them with proper Fibonacci geometry or sending the brief back for rescoping.</p></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     §11 GLOSSARY
+═════════════════════════════════════════════════════════════════ -->
+<section class="s" id="glossary">
+  <p class="kicker">§11</p>
+  <h2 class="section-h">Glossary.</h2>
+  <dl class="glossary">
+    <dt>Canvas</dt><dd>The page or artboard the layout lives on. Seven canonical sizes in §3.</dd>
+    <dt>Grid</dt><dd>The matrix of <code class="inline">u</code>-sized cells the canvas divides into. <code class="inline">cols × rows</code>.</dd>
+    <dt>1u</dt><dd>The base unit, in pixels, computed in §2 and looked up in §3. All block dimensions are multiples of <code class="inline">1u</code>.</dd>
+    <dt>Block</dt><dd>A rectangle of Fibonacci <code class="inline">u</code> dimensions. The atom of layout.</dd>
+    <dt>Pattern</dt><dd>A named, complete tiling of the grid by blocks. The unit of layout choice.</dd>
+    <dt>Slot</dt><dd>A block&rsquo;s content role: HERO, HEADLINE, CAPTION, DETAIL, BREATH, MARK, RAIL.</dd>
+    <dt>Slot contract</dt><dd>The rules for what content a slot accepts (§5).</dd>
+    <dt>Family</dt><dd>The set of patterns that share a canvas. Square family, slide family, etc.</dd>
+    <dt>Sibling</dt><dd>Another pattern in the same family. Listed in each pattern&rsquo;s <code class="inline">"siblings"</code> spec.</dd>
+    <dt>BREATH</dt><dd>An intentionally empty block. Required: every pattern has at least one.</dd>
+    <dt>MARK</dt><dd>Wordmark or icon. Sized by <code class="inline">height</code> only. May overlay a BREATH block.</dd>
+    <dt>RAIL</dt><dd>1u or 2u accent column. Often the &ldquo;one accent moment&rdquo; in a brand application.</dd>
+    <dt>Slack</dt><dd>Leftover canvas pixels after the grid tiles. Used as gutter or safety zone — never collapsed onto a block.</dd>
+    <dt>Tier 1 / 2 / 3</dt><dd>The three variation tiers (§7): content swap / pattern choice / new pattern.</dd>
+  </dl>
+</section>
+
+<hr class="section">
+
+<!-- ════════════════════════════════════════════════════════════════
+     FOOTER
+═════════════════════════════════════════════════════════════════ -->
+<footer style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--hair); display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end;">
+  <div>
+    <p class="kicker" style="margin: 0;">Layout System Playbook · v1.0</p>
+    <p style="font-size: 13px; color: var(--mute); margin: 0.25rem 0 0;">Apply your brand on top. The geometry stays the same.</p>
+  </div>
+  <p class="mono" style="color: var(--mute); margin: 0;">1 · 2 · 3 · 5 · 8 · 13 · 21</p>
+</footer>
+
+</div><!-- /page -->
+</body>
+</html>

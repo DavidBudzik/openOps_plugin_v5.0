@@ -1,0 +1,15 @@
+{
+  "name": "openops-design-plugin",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable OpenOps deck adaptation and export workflow.",
+  "scripts": {
+    "deck:export": "node scripts/openops-deck-export.mjs",
+    "deck:example": "node scripts/openops-deck-export.mjs --source ../plugin-outcomes/capgemini-finops-automation/capgemini-finops-automation--design-adapted.md --out exports/capgemini-example"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}

@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Person">
+<path id="Ellipse 1126" d="M32.8163 34.4907H7.18365C7.18365 25.8132 12.9217 18.7787 20 18.7787C27.0783 18.7787 32.8163 25.8132 32.8163 34.4907Z" stroke="var(--stroke-0, #AAFF00)" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector" d="M7.18365 36.9161C8.52314 36.9161 9.60901 35.8302 9.60901 34.4907C9.60901 33.1512 8.52314 32.0654 7.18365 32.0654C5.84417 32.0654 4.7583 33.1512 4.7583 34.4907C4.7583 35.8302 5.84417 36.9161 7.18365 36.9161Z" fill="var(--fill-0, #AAFF00)" stroke="var(--stroke-0, #AAFF00)" stroke-miterlimit="10"/>
+<path id="Vector_2" d="M32.8163 36.9161C34.1558 36.9161 35.2417 35.8302 35.2417 34.4907C35.2417 33.1512 34.1558 32.0654 32.8163 32.0654C31.4769 32.0654 30.391 33.1512 30.391 34.4907C30.391 35.8302 31.4769 36.9161 32.8163 36.9161Z" fill="var(--fill-0, #AAFF00)" stroke="var(--stroke-0, #AAFF00)" stroke-miterlimit="10"/>
+<path id="Vector_3" d="M19.9984 36.9161C21.3379 36.9161 22.4238 35.8302 22.4238 34.4907C22.4238 33.1512 21.3379 32.0654 19.9984 32.0654C18.6589 32.0654 17.573 33.1512 17.573 34.4907C17.573 35.8302 18.6589 36.9161 19.9984 36.9161Z" fill="var(--fill-0, #AAFF00)" stroke="var(--stroke-0, #AAFF00)" stroke-miterlimit="10"/>
+<g id="Group 1707479888">
+<circle id="Ellipse 1125" cx="19.9984" cy="10.9313" r="7.84741" stroke="var(--stroke-0, #AAFF00)" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_4" d="M20 13.3565C21.3395 13.3565 22.4254 12.2706 22.4254 10.9312C22.4254 9.59166 21.3395 8.50579 20 8.50579C18.6605 8.50579 17.5746 9.59166 17.5746 10.9312C17.5746 12.2706 18.6605 13.3565 20 13.3565Z" fill="var(--fill-0, #AAFF00)" stroke="var(--stroke-0, #AAFF00)" stroke-miterlimit="10"/>
+</g>
+</g>
+</svg>

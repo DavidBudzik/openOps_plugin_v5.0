@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OpenOps · LinkedIn Banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --oo-brand-green: #aaff00;
+  --oo-bg-primary: #0f0f14;
+  --oo-text-primary: #ffffff;
+  --oo-text-secondary: #a8a8aa;
+  --oo-font-heading: "Satoshi","Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  --oo-font-body: "Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1a1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+img.logo { display: block; height: 36px; width: auto; flex-shrink: 0; }
+.ambient-field { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+</style>
+</head>
+<body>
+<div style="
+  position: relative;
+  width: 1584px; height: 396px;
+  background: var(--oo-bg-primary);
+  overflow: hidden;
+">
+  <div class="ambient-field" aria-hidden="true" style="
+    background:
+      radial-gradient(circle at 82% 18%, rgba(170,255,0,.18), transparent 28%),
+      radial-gradient(circle at 74% 78%, rgba(88,200,178,.14), transparent 34%);
+  "></div>
+  <div aria-hidden="true" style="
+    position:absolute; top:0; right:0; width:48%; height:100%; z-index:1;
+    background-image: radial-gradient(circle, rgba(255,255,255,.28) 1px, transparent 1.5px);
+    background-size: 34px 34px;
+    opacity:.18;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 100%);
+  "></div>
+
+  <div style="
+    position:absolute; inset:0;
+    padding:48px 80px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    z-index:2;
+  ">
+    <!-- Top row -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <img class="logo" src="../../assets/logos/openOps_logo_inline_white.svg" alt="OpenOps">
+      <div style="font: 700 10px/1 var(--oo-font-body); letter-spacing:4px; text-transform:uppercase; color:var(--oo-text-secondary);">
+        v4.1 · APRIL 2026
+      </div>
+    </div>
+
+    <!-- Center: eyebrow + headline + subtitle -->
+    <div>
+      <div style="font: 700 10px/1 var(--oo-font-body); letter-spacing:4px; text-transform:uppercase; color:var(--oo-brand-green); margin-bottom:16px;">
+        Eyebrow label
+      </div>
+      <div style="font: 700 64px/1.10 var(--oo-font-heading); color:var(--oo-text-primary); margin-bottom:12px;">
+        Headline goes here.
+      </div>
+      <div style="font: 400 17px/1.4 var(--oo-font-body); color:var(--oo-text-secondary); max-width:720px;">
+        Subtitle / supporting line goes here.
+      </div>
+    </div>
+
+    <!-- Bottom row -->
+    <div style="display:flex; align-items:center; justify-content:space-between; font: 700 10px/1 var(--oo-font-body); letter-spacing:4px; text-transform:uppercase; color:var(--oo-text-secondary);">
+      <span>OPENOPS.COM</span>
+      <span>APRIL 2026</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

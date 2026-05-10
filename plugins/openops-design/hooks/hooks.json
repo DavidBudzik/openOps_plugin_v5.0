@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pip show python-pptx >/dev/null 2>&1 || pip install python-pptx --quiet && echo '[openops-design] python-pptx ready'"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "openops-design-local",
+  "interface": {
+    "displayName": "OpenOps Local Plugins"
+  },
+  "plugins": [
+    {
+      "name": "openops-design",
+      "source": {
+        "source": "local",
+        "path": "./plugins/openops-design"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
